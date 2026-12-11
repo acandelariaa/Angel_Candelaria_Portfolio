@@ -9,7 +9,7 @@
   <meta property="og:title" content="Angel Candelaria — Mechanical Engineering · UDEM">
   <meta property="og:description" content="Portfolio of Angel Candelaria, 4th-year engineering student at Universidad de Monterrey. ML research, mechanical design and materials science.">
   <meta property="og:type" content="website">
-  <meta name="theme-color" content="#1F1F1F">
+  <meta name="theme-color" content="#121212">
   <meta name="color-scheme" content="dark">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -29,25 +29,35 @@
 
   <style>
     /* ============================================================
-       TOKENS · neutral dark greys (MATLAB Online-like) + turquoise
+       TOKENS · layered dark greys, turquoise (data / ML) and
+       lilac (materials / mechanical) as the two category colours
     ============================================================ */
     :root {
-      --bg:      #1F1F1F;   /* desktop chrome */
-      --chrome:  #2B2B2B;   /* title bar, toolstrip */
-      --pane:    #262626;   /* editor / panes */
-      --bar:     #303030;   /* pane title bars */
-      --well:    #1C1C1C;   /* code + figure wells */
-      --line:    #3A3A3A;
+      --page:    #0D0D0D;   /* outside the frame */
+      --bg:      #161616;   /* app background + gutters */
+      --chrome:  #121212;   /* header + status bar */
+      --pane:    #222222;
+      --bar:     #2A2A2A;   /* pane title bars */
+      --card:    #2C2C2C;   /* facts, chips, code, rows */
+      --well:    #191919;   /* figure stage */
+      --line:    #383838;
       --line-2:  #4A4A4A;
-      --text:    #ECECEC;
-      --text-2:  #CFCFCF;
-      --muted:   #A3A3A3;
+      --text:    #EDEDED;
+      --text-2:  #D0D0D0;
+      --muted:   #A6A6A6;
       --dim:     #8E8E8E;
       --teal:    #2EC4B6;
       --teal-2:  #72E0D6;
       --teal-bg: rgba(46, 196, 182, .13);
       --teal-ink:#062421;
-      /* syntax */
+      --violet:  #B79CF5;
+      --violet-2:#CDB8FA;
+      --violet-bg: rgba(183, 156, 245, .14);
+      /* accent of the current entry (teal unless data-tone says otherwise) */
+      --acc:     var(--teal);
+      --acc-2:   var(--teal-2);
+      --acc-bg:  var(--teal-bg);
+      /* syntax (About code cell only) */
       --s-str:   #D7A8F5;
       --s-num:   #B9DE8E;
       --s-com:   #8FA28F;
@@ -56,8 +66,11 @@
       --sans: Verdana, "DejaVu Sans", Tahoma, Geneva, sans-serif;
       --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
       --r: 2px;
+      --gut: 6px;
       --frame: 1680px;
     }
+    [data-tone="v"] { --acc: var(--violet); --acc-2: var(--violet-2); --acc-bg: var(--violet-bg); }
+    [data-tone="n"] { --acc: var(--dim); --acc-2: var(--text-2); --acc-bg: rgba(255, 255, 255, .06); }
 
     *, *::before, *::after { box-sizing: border-box; }
     html { -webkit-text-size-adjust: 100%; }
@@ -66,7 +79,7 @@
     body {
       margin: 0;
       min-height: 100vh;
-      background: #181818;
+      background: var(--page);
       color: var(--text-2);
       font: 400 14px/1.65 var(--sans);
       -webkit-font-smoothing: antialiased;
@@ -76,15 +89,16 @@
     img, video { display: block; max-width: 100%; }
     button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
     ul { margin: 0; padding: 0; list-style: none; }
-    h1, h2, h3, p, pre, figure { margin: 0; }
+    h1, h2, h3, p, pre, figure, dl, dd { margin: 0; }
     strong { color: var(--text); font-weight: 700; }
     .mono { font-family: var(--mono); }
     :focus-visible { outline: 2px solid var(--teal-2); outline-offset: 1px; }
     ::selection { background: rgba(46, 196, 182, .35); color: #fff; }
     svg { flex-shrink: 0; }
+    .dot { display: inline-block; width: 8px; height: 8px; background: var(--acc); flex-shrink: 0; }
 
     /* ============================================================
-       APP FRAME
+       APP FRAME + HEADER
     ============================================================ */
     .app {
       max-width: var(--frame);
@@ -92,48 +106,56 @@
       min-height: 100vh;
       display: flex; flex-direction: column;
       background: var(--bg);
-      border-inline: 1px solid #2A2A2A;
     }
 
-    /* Title bar */
-    .top { position: sticky; top: 0; z-index: 50; background: var(--chrome); border-bottom: 1px solid var(--line); }
+    .top {
+      position: sticky; top: 0; z-index: 50;
+      background: var(--chrome);
+      border-bottom: 2px solid var(--teal);
+    }
+    /* masks the gutter under the header so content never shows between header and sticky panes */
+    .top::after {
+      content: ""; position: absolute; left: 0; right: 0; top: calc(100% + 2px);
+      height: var(--gut); background: var(--bg); pointer-events: none;
+    }
     .titlebar {
       display: flex; align-items: center; justify-content: space-between; gap: 16px;
-      padding: 10px 18px 8px;
+      padding: 12px 18px 8px;
     }
     .id { min-width: 0; display: block; }
-    .id-name { display: block; color: var(--text); font-size: 16px; font-weight: 700; letter-spacing: -.01em; line-height: 1.3; }
-    .id-sub { display: block; color: var(--muted); font-size: 12px; line-height: 1.4; }
+    .id-name { display: block; color: #fff; font-size: 17px; font-weight: 700; letter-spacing: -.01em; line-height: 1.3; }
+    .id-sub { display: block; color: var(--muted); font-size: 12.5px; line-height: 1.45; }
     .ctrls { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-      min-height: 32px; padding: 0 12px;
+      min-height: 34px; padding: 0 12px;
       border: 1px solid var(--line-2); border-radius: var(--r);
-      background: #333;
+      background: #262626;
       color: var(--text);
-      font-size: 12.5px; white-space: nowrap;
+      font-size: 13px; white-space: nowrap;
       transition: border-color .15s, background-color .15s;
     }
-    .btn:hover { border-color: var(--teal); background: #383838; }
+    .btn:hover { border-color: var(--teal); background: #2E2E2E; }
     .btn svg { width: 15px; height: 15px; }
     .btn-primary { background: var(--teal); border-color: var(--teal); color: var(--teal-ink); font-weight: 700; }
     .btn-primary:hover { background: var(--teal-2); border-color: var(--teal-2); }
-    .btn-icon { width: 32px; padding: 0; }
+    .btn-icon { width: 34px; padding: 0; }
 
-    .seg { display: inline-flex; border: 1px solid var(--line-2); border-radius: var(--r); padding: 2px; gap: 2px; background: #232323; }
+    .seg { display: inline-flex; border: 1px solid var(--line-2); border-radius: var(--r); padding: 2px; gap: 2px; background: #1A1A1A; }
     .seg button {
       white-space: nowrap;
-      min-height: 26px; padding: 0 9px; border-radius: 1px;
-      color: var(--muted); font: 500 12px/1 var(--mono);
-      display: inline-flex; align-items: center; gap: 6px;
+      min-height: 28px; padding: 0 10px; border-radius: 1px;
+      color: var(--muted); font: 500 13px/1 var(--mono);
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
     }
     .seg button:hover { color: var(--text); }
     .seg button[aria-pressed="true"] { background: var(--teal-bg); color: var(--teal-2); box-shadow: inset 0 0 0 1px rgba(46, 196, 182, .45); }
-    .seg .count { color: var(--dim); }
-    .seg button[aria-pressed="true"] .count { color: var(--teal-2); opacity: .75; }
+    .seg .dot { width: 7px; height: 7px; }
+    .seg .dot.t { background: var(--teal); }
+    .seg .dot.v { background: var(--violet); }
 
-    /* Toolstrip tabs */
+    /* Tabs */
     .strip {
       display: flex; gap: 2px;
       padding: 0 12px;
@@ -143,117 +165,113 @@
     .tab {
       position: relative;
       display: inline-flex; align-items: center; gap: 8px;
-      padding: 9px 14px 10px;
+      padding: 10px 14px 11px;
       color: var(--muted);
-      font-size: 13px;
+      font-size: 13.5px;
       white-space: nowrap;
       border-radius: var(--r) var(--r) 0 0;
       transition: color .15s, background-color .15s;
     }
     .tab svg { width: 16px; height: 16px; color: var(--dim); transition: color .15s; }
-    .tab:hover { color: var(--text); background: #323232; }
-    .tab[aria-current="page"] { color: var(--text); background: var(--bg); }
+    .tab:hover { color: var(--text); background: #1C1C1C; }
+    .tab[aria-current="page"] { color: var(--teal-2); background: #1E1E1E; }
     .tab[aria-current="page"] svg { color: var(--teal); }
     .tab[aria-current="page"]::after {
-      content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px; background: var(--teal);
+      content: ""; position: absolute; left: 0; right: 0; bottom: -2px; height: 4px; background: var(--teal);
     }
-
-    /* Address bar */
-    .addr {
-      display: flex; align-items: center; gap: 10px;
-      padding: 7px 18px;
-      border-bottom: 1px solid var(--line);
-      font: 400 12.5px/1.4 var(--mono);
-      color: var(--muted);
-      min-width: 0;
-    }
-    .addr svg { width: 15px; height: 15px; color: var(--teal); }
-    .addr-path { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .addr-path b { color: var(--text); font-weight: 500; }
 
     /* ============================================================
-       PANELS + PANES
+       PANELS + PANES (normal page scroll, side panes sticky)
     ============================================================ */
-    main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+    main { flex: 1; padding: var(--gut); }
     .js .panel { display: none; }
-    .js .panel.on { display: flex; flex: 1; min-height: 0; }
-    html:not(.js) .panel + .panel { border-top: 6px solid var(--line); }
+    .js .panel.on { display: block; }
+    html:not(.js) .panel + .panel { margin-top: 24px; }
 
-    .ide {
-      flex: 1; min-height: 0; width: 100%;
-      display: grid; gap: 1px;
-      background: var(--line);
+    .ide { display: grid; gap: var(--gut); grid-template-columns: minmax(0, 1fr); align-items: start; }
+    .detail { min-width: 0; }
+    .item, .pair { display: grid; gap: var(--gut); grid-template-columns: minmax(0, 1fr); align-items: start; }
+    .js .item { display: none; }
+    .js .item.on { display: grid; }
+
+    .pane {
+      display: flex; flex-direction: column;
+      min-width: 0;
+      background: var(--pane);
+      border: 1px solid var(--line);
+      border-radius: var(--r);
     }
-    .pane { background: var(--pane); display: flex; flex-direction: column; min-width: 0; min-height: 0; }
     .pane-bar {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      min-height: 36px; padding: 0 12px;
+      min-height: 38px; padding: 0 12px;
       background: var(--bar);
       border-bottom: 1px solid var(--line);
-      color: var(--muted);
-      font-size: 12.5px;
+      color: var(--text-2);
+      font-size: 13px;
     }
+    .pane-bar .n { color: var(--muted); font-family: var(--mono); }
     .pane-bar .doc {
       display: inline-flex; align-items: center; gap: 8px;
       align-self: stretch;
       padding: 0 12px; margin-left: -12px;
       background: var(--pane);
       color: var(--text);
-      font: 500 12.5px/1 var(--mono);
-      border-top: 2px solid var(--teal);
+      font: 500 13px/1 var(--mono);
+      border-top: 2px solid var(--acc);
       min-width: 0;
     }
     .pane-bar .doc span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .pane-bar .doc svg { width: 14px; height: 14px; color: var(--teal); }
-    .pane-body { padding: 18px; }
+    .pane-bar .doc svg { width: 14px; height: 14px; color: var(--acc); }
+    .pane-body { position: relative; padding: 20px; }
     .files .pane-body { padding: 10px 8px 14px; }
 
     /* ============================================================
-       CURRENT FOLDER
+       LIST PANE
     ============================================================ */
-    .tools { padding: 2px 4px 12px; overflow-x: auto; scrollbar-width: none; }
-    .tools::-webkit-scrollbar { display: none; }
-    .folder {
-      display: flex; align-items: center; gap: 6px;
-      padding: 10px 8px 4px;
-      color: var(--muted);
-      font: 500 12.5px/1.3 var(--mono);
-    }
-    .folder svg { width: 14px; height: 14px; color: var(--teal); }
-    .folder:first-child { padding-top: 2px; }
-    .md-list { display: grid; gap: 1px; }
+    .tools { padding: 2px 2px 10px; }
+    .tools .seg { display: flex; }
+    .tools .seg button { flex: 1 1 auto; }
+    .group { padding: 12px 10px 6px; color: var(--muted); font-size: 12.5px; }
+    .group:first-child, .tools + .group { padding-top: 4px; }
+    .group.hidden { display: none; }
+    .md-list { display: grid; gap: 2px; }
     .li {
-      display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 9px;
-      padding: 8px 8px 9px 22px;
+      display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 10px;
+      width: 100%; text-align: left;
+      padding: 9px 10px 10px 8px;
       border-radius: var(--r);
       border-left: 2px solid transparent;
       transition: background-color .15s;
     }
-    .li svg { width: 15px; height: 15px; margin-top: 2px; color: var(--dim); }
-    .li:hover { background: #2F2F2F; }
-    .li.on { background: var(--teal-bg); border-left-color: var(--teal); }
-    .li.on svg { color: var(--teal); }
-    .fn { display: block; color: var(--text-2); font: 400 12.5px/1.4 var(--mono); overflow-wrap: anywhere; }
-    .li.on .fn { color: var(--text); }
-    .li-title { display: block; margin-top: 2px; color: var(--muted); font-size: 12px; line-height: 1.45; }
-    .li.hidden, .folder.hidden { display: none; }
-    .tree-link { padding-left: 8px; }
-    .tree-link .cnt { color: var(--dim); font-family: var(--mono); font-size: 12px; }
-    .files-hint { margin: 14px 8px 0; color: var(--dim); font-size: 12px; line-height: 1.5; }
+    .li > svg { width: 15px; height: 15px; margin-top: 2px; color: var(--acc); opacity: .7; }
+    .li > .dot { margin: 6px 0 0 4px; }
+    .li:hover { background: #2A2A2A; }
+    .li.on { background: var(--acc-bg); border-left-color: var(--acc); }
+    .li.on > svg { opacity: 1; }
+    .li-title { display: block; color: var(--text-2); font-size: 13px; line-height: 1.45; }
+    .li:hover .li-title, .li.on .li-title { color: var(--text); }
+    .li-meta { display: block; margin-top: 3px; color: var(--muted); font: 400 13px/1.4 var(--mono); }
+    .li.hidden { display: none; }
+
+    .summary { display: grid; gap: 16px; padding: 6px 8px 4px; }
+    .summary dt { color: var(--muted); font-size: 12.5px; line-height: 1.4; margin-bottom: 3px; }
+    .summary dd { color: var(--text); font-size: 13px; line-height: 1.55; }
+    .summary a { color: var(--teal-2); text-decoration: underline; text-decoration-color: rgba(114, 224, 214, .45); text-underline-offset: 3px; }
+    .summary a:hover { text-decoration-color: var(--teal-2); }
 
     /* ============================================================
-       LIVE EDITOR
+       EDITOR
     ============================================================ */
-    .ed-body { max-width: 78ch; }
-    .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 14px; }
+    .ed-body { max-width: 76ch; }
+    .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px; }
     .tag {
       display: inline-flex; align-items: center;
-      min-height: 22px; padding: 1px 8px;
+      min-height: 24px; padding: 1px 9px;
       border: 1px solid var(--line-2); border-radius: var(--r);
-      color: var(--text-2); font: 400 12px/1.3 var(--mono);
+      color: var(--text-2); font: 400 13px/1.3 var(--mono);
     }
-    .tag.t { border-color: rgba(46, 196, 182, .55); background: var(--teal-bg); color: var(--teal-2); }
-    .date { color: var(--muted); font: 400 12px/1.3 var(--mono); }
+    .tag.t { border-color: color-mix(in srgb, var(--acc) 60%, transparent); background: var(--acc-bg); color: var(--acc-2); }
+    .date { color: var(--muted); font: 400 13px/1.3 var(--mono); }
     .item-title {
       color: var(--text);
       font-size: clamp(19px, 1.7vw, 23px); font-weight: 700; letter-spacing: -.02em; line-height: 1.3;
@@ -263,27 +281,44 @@
     .points li { position: relative; padding-left: 18px; }
     .points li::before {
       content: ""; position: absolute; left: 3px; top: .7em;
-      width: 5px; height: 5px; background: var(--teal);
+      width: 5px; height: 5px; background: var(--acc);
     }
+
+    /* Key facts */
+    .facts {
+      display: grid; gap: 1px;
+      margin-top: 16px;
+      background: var(--line);
+      border: 1px solid var(--line);
+      border-left: 2px solid var(--acc);
+      border-radius: var(--r);
+    }
+    .facts > div {
+      display: grid; grid-template-columns: minmax(92px, 9em) minmax(0, 1fr); gap: 14px;
+      padding: 8px 12px;
+      background: var(--card);
+    }
+    .facts dt { color: var(--muted); font-size: 12.5px; line-height: 1.55; }
+    .facts dd { color: var(--text); font-size: 13px; line-height: 1.55; }
 
     .lead { color: var(--text); font-size: clamp(19px, 1.9vw, 25px); line-height: 1.4; letter-spacing: -.02em; font-weight: 400; max-width: 34ch; }
     .bio { margin-top: 16px; }
-    .h { color: var(--text); font-size: 14px; font-weight: 700; margin: 26px 0 10px; }
+    .h { display: flex; align-items: center; gap: 9px; color: var(--text); font-size: 14px; font-weight: 700; margin: 26px 0 10px; }
     .interests { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 4px 20px; }
     .interests li { position: relative; padding-left: 18px; }
     .interests li::before { content: ""; position: absolute; left: 3px; top: .7em; width: 5px; height: 5px; background: var(--teal); }
     .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
 
-    /* Code cell */
+    /* Code cell (About only) */
     .code {
       position: relative;
-      margin-top: 20px;
-      background: var(--well);
+      margin-top: 22px;
+      background: var(--card);
       border: 1px solid var(--line);
       border-left: 2px solid var(--teal);
       border-radius: var(--r);
       padding: 10px 0;
-      font: 400 12.5px/1.75 var(--mono);
+      font: 400 13px/1.75 var(--mono);
       color: var(--text);
       overflow-x: auto;
       tab-size: 2;
@@ -292,8 +327,8 @@
     .code .ln::before {
       content: attr(data-n);
       display: inline-block; width: 38px; padding-right: 12px; margin-right: 6px;
-      text-align: right; color: var(--dim);
-      border-right: 1px solid var(--line);
+      text-align: right; color: var(--muted);
+      border-right: 1px solid var(--line-2);
       user-select: none;
     }
     .code .s { color: var(--s-str); }
@@ -305,47 +340,42 @@
     .chips { display: flex; flex-wrap: wrap; gap: 6px; }
     .chip {
       display: inline-flex; align-items: center;
-      min-height: 28px; padding: 2px 9px;
+      min-height: 30px; padding: 2px 10px;
       border: 1px solid var(--line-2); border-radius: var(--r);
-      background: #2C2C2C;
-      color: var(--text-2); font: 400 12.5px/1.3 var(--mono);
+      background: var(--card);
+      color: var(--text-2); font: 400 13px/1.3 var(--mono);
     }
-    .ed .chips { margin-top: 18px; }
     .links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
     .links a {
       display: inline-flex; align-items: center; gap: 8px;
-      min-height: 34px; padding: 6px 11px;
+      min-height: 36px; padding: 6px 12px;
       border: 1px solid var(--line-2); border-radius: var(--r);
-      background: #2C2C2C;
-      color: var(--text); font-size: 12.5px;
+      background: var(--card);
+      color: var(--text); font-size: 13px;
       transition: border-color .15s, background-color .15s;
     }
-    .links a svg { width: 14px; height: 14px; color: var(--teal); }
-    .links a:hover { border-color: var(--teal); background: #313131; }
+    .links a svg { width: 14px; height: 14px; color: var(--acc); }
+    .links a:hover { border-color: var(--acc); background: #323232; }
 
-    .dnav { display: flex; align-items: center; gap: 4px; font: 400 12px/1 var(--mono); color: var(--muted); }
-    .dnav span { min-width: 54px; text-align: center; }
+    .dnav { display: flex; align-items: center; gap: 4px; font: 400 13px/1 var(--mono); color: var(--muted); }
+    .dnav span { min-width: 58px; text-align: center; }
     .dnav button {
-      width: 28px; height: 26px; border-radius: var(--r);
+      width: 30px; height: 28px; border-radius: var(--r);
       border: 1px solid var(--line-2); color: var(--text-2);
       display: inline-flex; align-items: center; justify-content: center;
     }
-    .dnav button:hover { border-color: var(--teal); color: var(--teal-2); }
+    .dnav button:hover { border-color: var(--acc); color: var(--acc-2); }
     .dnav svg { width: 14px; height: 14px; }
 
     /* ============================================================
-       OUTPUT / FIGURES / WORKSPACE
+       IMAGES PANE
     ============================================================ */
     .stage {
       position: relative;
       aspect-ratio: 4 / 3;
-      max-height: 58vh;
+      max-height: 62vh;
       width: 100%;
       background-color: var(--well);
-      background-image:
-        linear-gradient(to right, rgba(255, 255, 255, .035) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(255, 255, 255, .035) 1px, transparent 1px);
-      background-size: 32px 32px;
       border: 1px solid var(--line);
       border-radius: var(--r);
       overflow: hidden;
@@ -355,72 +385,58 @@
     .stage-main.is-video { cursor: default; }
     .stage-x {
       position: absolute; right: 8px; top: 8px;
-      width: 32px; height: 32px;
+      width: 34px; height: 34px;
       display: inline-flex; align-items: center; justify-content: center;
-      background: rgba(38, 38, 38, .9); border: 1px solid var(--line-2); border-radius: var(--r);
+      background: rgba(34, 34, 34, .92); border: 1px solid var(--line-2); border-radius: var(--r);
       color: var(--text);
     }
-    .stage-x:hover { border-color: var(--teal); color: var(--teal-2); }
+    .stage-x:hover { border-color: var(--acc); color: var(--acc-2); }
     .stage-x svg { width: 15px; height: 15px; }
     .cap {
       display: flex; justify-content: space-between; gap: 12px;
       margin-top: 8px;
-      color: var(--muted); font: 400 12px/1.4 var(--mono);
+      color: var(--muted); font: 400 13px/1.4 var(--mono);
     }
     .cap span:first-child { color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .thumbs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
     .thumb {
       position: relative;
-      width: 64px; height: 48px;
+      width: 66px; height: 50px;
       border: 1px solid var(--line); border-radius: var(--r);
       overflow: hidden; background: var(--well);
-      opacity: .62; transition: opacity .15s, border-color .15s;
+      opacity: .6; transition: opacity .15s, border-color .15s;
     }
     .thumb img, .thumb video { width: 100%; height: 100%; object-fit: cover; }
     .thumb:hover { opacity: 1; }
-    .thumb[aria-current="true"] { opacity: 1; border-color: var(--teal); box-shadow: inset 0 0 0 1px var(--teal); }
+    .thumb[aria-current="true"] { opacity: 1; border-color: var(--acc); box-shadow: inset 0 0 0 1px var(--acc); }
     .thumb .play { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, .35); color: #fff; }
     .thumb .play svg { width: 14px; height: 14px; }
-    .empty {
-      display: grid; place-items: center; text-align: center;
-      min-height: 160px; padding: 24px;
-      border: 1px dashed var(--line-2); border-radius: var(--r);
-      color: var(--muted); font-size: 12.5px;
-    }
 
-    .ws { display: grid; gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: var(--r); }
-    .ws-head, .ws-row { display: grid; grid-template-columns: minmax(96px, .8fr) minmax(0, 1.6fr); gap: 12px; padding: 10px 12px; background: var(--pane); }
-    .ws-head { background: var(--bar); color: var(--muted); font-size: 12px; padding-block: 7px; }
-    .ws-var { color: var(--teal-2); font: 500 12.5px/1.5 var(--mono); padding-top: 3px; }
-    .ws-val { color: var(--text); font-size: 17px; font-weight: 700; line-height: 1.3; letter-spacing: -.01em; }
-    .ws-val small { color: var(--muted); font: 400 12px var(--mono); margin-left: 3px; }
-    .ws-desc { display: block; margin-top: 2px; color: var(--muted); font-size: 12px; font-weight: 400; letter-spacing: 0; }
-
-    .now {
-      display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 10px;
-      margin-top: 16px; padding: 12px 14px;
-      background: var(--teal-bg);
-      border: 1px solid rgba(46, 196, 182, .45);
+    /* About: key figures */
+    .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gut); }
+    .stat {
+      padding: 12px 14px 13px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-top: 2px solid var(--teal);
       border-radius: var(--r);
-      transition: background-color .15s;
     }
-    .now:hover { background: rgba(46, 196, 182, .2); }
-    .now svg { width: 15px; height: 15px; color: var(--teal); margin-top: 3px; }
-    .now-k { display: block; color: var(--teal-2); font-size: 12px; }
-    .now-v { display: block; color: var(--text); font-weight: 700; }
-    .now .fn { color: var(--muted); margin-top: 2px; }
-
-    .out-h { color: var(--text); font-size: 13px; font-weight: 700; margin: 22px 0 10px; }
+    .stat-v { display: block; color: var(--text); font-size: 18px; font-weight: 700; line-height: 1.3; letter-spacing: -.01em; }
+    .stat-v small { color: var(--muted); font: 400 13px var(--mono); margin-left: 3px; letter-spacing: 0; }
+    .stat-k { display: block; margin-top: 4px; color: var(--muted); font-size: 12.5px; line-height: 1.45; }
+    .out-h { display: flex; align-items: center; gap: 9px; color: var(--text); font-size: 14px; font-weight: 700; margin: 24px 0 10px; }
     .out-h:first-child { margin-top: 0; }
+    .out .md-list { margin-inline: -8px; }
 
     /* Skills */
-    .skill + .skill { margin-top: 22px; }
+    .skill + .skill { margin-top: 24px; }
     .skill .h { margin-top: 0; }
+    .ed-body > .skill:first-of-type { margin-top: 26px; }
     .lang-row + .lang-row { margin-top: 14px; }
     .lang-head { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 7px; }
     .lang-name { color: var(--text); font-weight: 700; font-size: 13px; }
-    .lang-lvl { color: var(--muted); font: 400 12px/1.6 var(--mono); }
-    .meter { position: relative; height: 6px; background: #333; border-radius: 1px; overflow: hidden; }
+    .lang-lvl { color: var(--muted); font: 400 13px/1.6 var(--mono); }
+    .meter { position: relative; height: 6px; background: #3A3A3A; border-radius: 1px; overflow: hidden; }
     .meter i { position: absolute; inset: 0 auto 0 0; width: var(--w); background: var(--teal); }
     .meter::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(to right, transparent 0 calc(10% - 2px), var(--pane) calc(10% - 2px) 10%); }
     .cert-list { display: grid; gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: var(--r); }
@@ -428,13 +444,13 @@
       display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: start;
       width: 100%; text-align: left;
       padding: 11px 12px;
-      background: var(--pane);
+      background: var(--card);
       transition: background-color .15s;
     }
-    .cert:hover { background: #2E2E2E; }
+    .cert:hover { background: #333; }
     .cert-name { display: block; color: var(--text); font-size: 13px; font-weight: 700; line-height: 1.4; }
-    .cert-org { display: block; margin-top: 2px; color: var(--muted); font-size: 12px; line-height: 1.5; }
-    .cert-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; font: 400 12px/1.4 var(--mono); }
+    .cert-org { display: block; margin-top: 2px; color: var(--muted); font-size: 12.5px; line-height: 1.5; }
+    .cert-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; font: 400 13px/1.4 var(--mono); }
     .cert-year { color: var(--text-2); }
     .cert-view { color: var(--teal-2); }
 
@@ -445,10 +461,10 @@
     ============================================================ */
     .status {
       display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 20px;
-      padding: 6px 18px;
+      padding: 8px 18px;
       background: var(--chrome);
       border-top: 1px solid var(--line);
-      color: var(--muted); font: 400 12px/1.5 var(--mono);
+      color: var(--muted); font: 400 13px/1.5 var(--mono);
     }
     .status-links { display: flex; flex-wrap: wrap; gap: 4px 16px; }
     .status a:hover { color: var(--teal-2); }
@@ -456,69 +472,66 @@
     /* ============================================================
        LIGHTBOX
     ============================================================ */
-    .lb { position: fixed; inset: 0; z-index: 100; display: none; background: rgba(14, 14, 14, .96); }
+    .lb { position: fixed; inset: 0; z-index: 100; display: none; background: rgba(12, 12, 12, .96); }
     .lb.open { display: grid; grid-template-rows: auto 1fr; }
-    .lb-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 18px; background: var(--chrome); border-bottom: 1px solid var(--line); }
+    .lb-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 18px; background: var(--chrome); border-bottom: 2px solid var(--teal); }
     .lb-title { color: var(--text); font-size: 13px; font-weight: 700; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .lb-top-r { display: flex; align-items: center; gap: 12px; color: var(--muted); font: 400 12px var(--mono); }
-    .lb-btn { width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--line-2); border-radius: var(--r); background: #2C2C2C; color: var(--text); }
+    .lb-top-r { display: flex; align-items: center; gap: 12px; color: var(--muted); font: 400 13px var(--mono); }
+    .lb-btn { width: 38px; height: 38px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--line-2); border-radius: var(--r); background: var(--card); color: var(--text); }
     .lb-btn:hover { border-color: var(--teal); color: var(--teal-2); }
     .lb-btn svg { width: 16px; height: 16px; }
     .lb-body { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 16px 18px 20px; min-height: 0; }
     .lb figure { min-width: 0; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
     .lb-stage { min-height: 0; flex: 1; width: 100%; display: flex; align-items: center; justify-content: center; }
     .lb-stage img, .lb-stage video { max-width: 100%; max-height: calc(100vh - 140px); object-fit: contain; }
-    .lb figcaption { color: var(--muted); font: 400 12.5px var(--mono); text-align: center; }
+    .lb figcaption { color: var(--muted); font: 400 13px var(--mono); text-align: center; }
 
     /* ============================================================
        LAYOUT BY WIDTH
     ============================================================ */
-    /* phones: everything stacks, page scrolls */
-    .ide { grid-template-columns: minmax(0, 1fr); }
-    .item, .pair { display: grid; gap: 1px; background: var(--line); grid-template-columns: minmax(0, 1fr); }
-    .js .item { display: none; }
-    .js .item.on { display: grid; }
-    .detail { display: grid; min-width: 0; }
-
     @media (min-width: 760px) {
-      .ide { grid-template-columns: 250px minmax(0, 1fr); }
-      .files { position: relative; }
-      .files .pane-body { position: sticky; top: var(--top-h, 120px); }
+      .ide { grid-template-columns: 264px minmax(0, 1fr); }
+      .files {
+        position: sticky; top: calc(var(--top-h, 110px) + var(--gut));
+        max-height: calc(100vh - var(--top-h, 110px) - 2 * var(--gut));
+      }
+      .files > .pane-body { flex: 1 1 auto; min-height: 0; overflow: auto; scrollbar-width: thin; scrollbar-color: #4A4A4A transparent; }
+      .ed > .pane-bar { position: sticky; top: calc(var(--top-h, 110px) + var(--gut)); z-index: 5; }
     }
     @media (min-width: 1200px) {
-      .ide { grid-template-columns: 270px minmax(0, 1fr); }
-      .item, .pair { grid-template-columns: minmax(0, 1.15fr) minmax(360px, 1fr); }
-    }
-    /* desktop app mode: fixed frame, panes scroll on their own */
-    @media (min-width: 1200px) and (min-height: 680px) {
-      body { height: 100vh; overflow: hidden; }
-      .app { height: 100vh; min-height: 0; }
-      .top { position: relative; }
-      .ide, .item.on, .pair, .detail { min-height: 0; height: 100%; }
-      .detail { overflow: hidden; }
-      .pane { overflow: hidden; }
-      .pane > .pane-body { flex: 1; overflow: auto; scrollbar-width: thin; scrollbar-color: #4A4A4A transparent; }
-      .files .pane-body { position: static; }
+      .ide { grid-template-columns: 280px minmax(0, 1fr); }
+      .item, .pair { grid-template-columns: minmax(0, 1.2fr) minmax(340px, 1fr); }
+      .item.no-media { grid-template-columns: minmax(0, 1fr); }
+      .detail .ed, .pair > .ed { min-height: calc(100vh - var(--top-h, 110px) - var(--foot-h, 38px) - 2 * var(--gut)); }
+      .out {
+        position: sticky; top: calc(var(--top-h, 110px) + var(--gut));
+        max-height: calc(100vh - var(--top-h, 110px) - 2 * var(--gut));
+      }
+      .out > .pane-body { flex: 1 1 auto; min-height: 0; overflow: auto; scrollbar-width: thin; scrollbar-color: #4A4A4A transparent; }
     }
     @media (max-width: 759px) {
-      .titlebar { padding: 9px 14px 7px; }
-      .id-name { font-size: 15px; }
-      .id-sub { font-size: 11.5px; }
+      .titlebar { padding: 10px 12px 8px; gap: 10px; }
+      .id-name { font-size: 15.5px; }
+      .id-sub { font-size: 12px; }
       .btn-cv .lbl, .btn-mail { display: none; }
-      .btn-cv { width: 32px; padding: 0; }
+      .btn { min-height: 40px; }
+      .btn-icon, .btn-cv { width: 40px; padding: 0; }
+      .seg button { min-height: 38px; padding: 0 12px; }
       .strip { padding: 0 6px; }
-      .tab { padding: 8px 11px 9px; font-size: 12.5px; }
-      .addr { padding: 6px 14px; }
-      .pane-body { padding: 16px 14px; }
-      .lb-body { grid-template-columns: minmax(0, 1fr); padding-bottom: 72px; }
+      .tab { padding: 11px 12px 12px; font-size: 13px; }
+      .pane-body { padding: 18px 14px; }
+      .li { padding-block: 11px 12px; }
+      .dnav button { width: 38px; height: 34px; }
+      .links a { min-height: 42px; }
+      .stat-v { font-size: 15.5px; }
+      .lb-body { grid-template-columns: minmax(0, 1fr); padding-bottom: 76px; }
       .lb-prev, .lb-next { position: absolute; bottom: 16px; }
-      .lb-prev { left: calc(50% - 44px); }
-      .lb-next { right: calc(50% - 44px); }
+      .lb-prev { left: calc(50% - 46px); }
+      .lb-next { right: calc(50% - 46px); }
       .lb-stage img, .lb-stage video { max-height: calc(100vh - 190px); }
     }
     @media (max-width: 420px) {
-      .ws-head, .ws-row { grid-template-columns: minmax(0, 1fr); gap: 4px; }
-      .ws-head span:last-child { display: none; }
+      .facts > div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
     }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { transition: none !important; animation: none !important; }
@@ -593,11 +606,6 @@
   </nav>
 </header>
 
-<div class="addr" aria-live="polite">
-  <svg aria-hidden="true"><use href="#i-folder"/></svg>
-  <span class="addr-path" id="addrPath">~/portfolio/<b>about.mlx</b></span>
-</div>
-
 
 <main>
 
@@ -605,17 +613,14 @@
   <section class="panel" id="about" aria-label="About">
     <div class="ide">
       <div class="pane files">
-        <div class="pane-bar"><span class="en">Current folder</span><span class="es">Carpeta actual</span></div>
+        <div class="pane-bar"><span><span class="en">Summary</span><span class="es">Resumen</span></span></div>
         <div class="pane-body">
-          <p class="folder"><svg aria-hidden="true"><use href="#i-folder"/></svg>portfolio/</p>
-          <nav class="md-list" aria-label="Portfolio">
-            <a class="li on" href="#about"><svg aria-hidden="true"><use href="#i-file"/></svg><span><span class="fn">about.mlx</span><span class="li-title"><span class="en">Profile and key figures</span><span class="es">Perfil y datos clave</span></span></span></a>
-            <a class="li" href="#projects"><svg aria-hidden="true"><use href="#i-folder"/></svg><span><span class="fn">projects/ <span class="cnt">7</span></span><span class="li-title"><span class="en">Research, data science and materials</span><span class="es">Investigación, ciencia de datos y materiales</span></span></span></a>
-            <a class="li" href="#experience"><svg aria-hidden="true"><use href="#i-folder"/></svg><span><span class="fn">experience/ <span class="cnt">3</span></span><span class="li-title"><span class="en">Industry and teaching</span><span class="es">Industria y docencia</span></span></span></a>
-            <a class="li" href="#education"><svg aria-hidden="true"><use href="#i-folder"/></svg><span><span class="fn">education/ <span class="cnt">3</span></span><span class="li-title"><span class="en">Academic path and recognitions</span><span class="es">Trayectoria académica y reconocimientos</span></span></span></a>
-            <a class="li" href="#activities"><svg aria-hidden="true"><use href="#i-folder"/></svg><span><span class="fn">activities/ <span class="cnt">4</span></span><span class="li-title"><span class="en">Competitions and extracurriculars</span><span class="es">Competencias y actividades extracurriculares</span></span></span></a>
-            <a class="li" href="#skills"><svg aria-hidden="true"><use href="#i-file"/></svg><span><span class="fn">skills.mlx</span><span class="li-title"><span class="en">Tools, languages and certificates</span><span class="es">Herramientas, idiomas y certificados</span></span></span></a>
-          </nav>
+          <dl class="summary">
+            <div><dt><span class="en">Location</span><span class="es">Ubicación</span></dt><dd>Monterrey, N.L., México</dd></div>
+            <div><dt><span class="en">Studies</span><span class="es">Estudios</span></dt><dd><span class="en">Mechanical &amp; Administrative Engineering, UDEM, 4th year</span><span class="es">Ingeniería Mecánica Administrativa, UDEM, 4.º año</span></dd></div>
+            <div><dt><span class="en">Languages</span><span class="es">Idiomas</span></dt><dd><span class="en">Spanish (native), English (C1)</span><span class="es">Español (nativo), inglés (C1)</span></dd></div>
+            <div><dt><span class="en">Currently</span><span class="es">Actualmente</span></dt><dd><a href="#experience/deere"><span class="en">Mechanical Design Intern, John Deere</span><span class="es">Practicante de Diseño Mecánico, John Deere</span></a></dd></div>
+          </dl>
         </div>
       </div>
 
@@ -663,43 +668,21 @@ focus   = ["applied ML", "mechanical design", "materials"];</code></pre>
         </div>
 
         <div class="pane out">
-          <div class="pane-bar">Workspace</div>
+          <div class="pane-bar"><span><span class="en">Key figures</span><span class="es">Datos clave</span></span></div>
           <div class="pane-body">
-            <div class="ws" role="table" aria-label="Key figures">
-              <div class="ws-head" role="row"><span role="columnheader"><span class="en">Name</span><span class="es">Nombre</span></span><span role="columnheader"><span class="en">Value</span><span class="es">Valor</span></span></div>
-              <div class="ws-row" role="row">
-                <span class="ws-var" role="cell">score</span>
-                <span class="ws-val" role="cell">90–91<small>/100</small><span class="ws-desc"><span class="en">Overall academic score</span><span class="es">Promedio académico general</span></span></span>
-              </div>
-              <div class="ws-row" role="row">
-                <span class="ws-var" role="cell">scholarship</span>
-                <span class="ws-val" role="cell">100%<span class="ws-desc"><span class="en">Merit scholarship, UDEM</span><span class="es">Beca por mérito, UDEM</span></span></span>
-              </div>
-              <div class="ws-row" role="row">
-                <span class="ws-var" role="cell">highSchool</span>
-                <span class="ws-val" role="cell"><span class="en">Valedictorian</span><span class="es">Mejor promedio</span><span class="ws-desc"><span class="en">Class of 2023</span><span class="es">Generación 2023</span></span></span>
-              </div>
-              <div class="ws-row" role="row">
-                <span class="ws-var" role="cell">research</span>
-                <span class="ws-val" role="cell"><span class="en">Research Assistant</span><span class="es">Asistente de investigación</span><span class="ws-desc"><span class="en">Machine learning, UDEM</span><span class="es">Machine learning, UDEM</span></span></span>
-              </div>
+            <div class="stats">
+              <div class="stat"><span class="stat-v">90–91<small>/100</small></span><span class="stat-k"><span class="en">Overall academic score</span><span class="es">Promedio académico general</span></span></div>
+              <div class="stat"><span class="stat-v">100%</span><span class="stat-k"><span class="en">Merit scholarship, UDEM</span><span class="es">Beca por mérito, UDEM</span></span></div>
+              <div class="stat"><span class="stat-v"><span class="en">Valedictorian</span><span class="es">Mejor promedio</span></span><span class="stat-k"><span class="en">High school, class of 2023</span><span class="es">Preparatoria, generación 2023</span></span></div>
+              <div class="stat"><span class="stat-v"><span class="en">Research Assistant</span><span class="es">Asistente de investigación</span></span><span class="stat-k">Machine learning, UDEM</span></div>
             </div>
-
-            <a class="now" href="#experience/deere">
-              <svg aria-hidden="true"><use href="#i-file"/></svg>
-              <span>
-                <span class="now-k"><span class="en">Currently</span><span class="es">Actualmente</span></span>
-                <span class="now-v"><span class="en">Mechanical Design Intern, John Deere</span><span class="es">Practicante de Diseño Mecánico, John Deere</span></span>
-                <span class="fn">experience/john_deere.mlx</span>
-              </span>
-            </a>
 
             <h2 class="out-h"><span class="en">Selected work</span><span class="es">Trabajo destacado</span></h2>
             <nav class="md-list" aria-label="Selected work">
-              <a class="li" href="#projects/cp"><svg aria-hidden="true"><use href="#i-file"/></svg><span><span class="fn">cp_risk_prediction.mlx</span><span class="li-title"><span class="en">Cerebral palsy risk prediction</span><span class="es">Predicción de riesgo en parálisis cerebral</span></span></span></a>
-              <a class="li" href="#projects/nasa"><svg aria-hidden="true"><use href="#i-file"/></svg><span><span class="fn">nasa_space_apps_2025.mlx</span><span class="li-title">NASA Space Apps Challenge 2025</span></span></a>
-              <a class="li" href="#projects/tribo"><svg aria-hidden="true"><use href="#i-file"/></svg><span><span class="fn">tribology_biolubricants.mlx</span><span class="li-title"><span class="en">Synthetic lubricants vs vegetable oils</span><span class="es">Lubricantes sintéticos vs. aceites vegetales</span></span></span></a>
-              <a class="li" href="#projects/case"><svg aria-hidden="true"><use href="#i-file"/></svg><span><span class="fn">case_hardening_steel.mlx</span><span class="li-title"><span class="en">Case-hardening of low carbon steel</span><span class="es">Cementado de acero de bajo carbono</span></span></span></a>
+              <a class="li" href="#projects/cp"><svg aria-hidden="true"><use href="#i-file"/></svg><span><span class="li-title"><span class="en">Cerebral palsy risk prediction</span><span class="es">Predicción de riesgo en parálisis cerebral</span></span><span class="li-meta"><span class="en">Jan 2025 – May 2026</span><span class="es">Ene 2025 – May 2026</span></span></span></a>
+              <a class="li" href="#projects/nasa"><svg aria-hidden="true"><use href="#i-file"/></svg><span><span class="li-title">NASA Space Apps Challenge 2025</span><span class="li-meta">Oct 2025</span></span></a>
+              <a class="li" href="#projects/tribo" data-tone="v"><svg aria-hidden="true"><use href="#i-file"/></svg><span><span class="li-title"><span class="en">Synthetic lubricants vs vegetable oils</span><span class="es">Lubricantes sintéticos vs. aceites vegetales</span></span><span class="li-meta"><span class="en">Apr 2025</span><span class="es">Abr 2025</span></span></span></a>
+              <a class="li" href="#projects/case" data-tone="v"><svg aria-hidden="true"><use href="#i-file"/></svg><span><span class="li-title"><span class="en">Case-hardening of low carbon steel</span><span class="es">Cementado de acero de bajo carbono</span></span><span class="li-meta">May 2025</span></span></a>
             </nav>
           </div>
         </div>
@@ -712,29 +695,28 @@ focus   = ["applied ML", "mechanical design", "materials"];</code></pre>
   <section class="panel" id="projects" aria-label="Projects">
     <div class="ide" data-md="projects" data-dir="projects">
       <div class="pane files">
-        <div class="pane-bar"><span class="en">Current folder</span><span class="es">Carpeta actual</span></div>
+        <div class="pane-bar"><span><span class="en">Projects</span><span class="es">Proyectos</span></span></div>
         <div class="pane-body">
           <div class="tools">
             <div class="seg" role="group" aria-label="Filter projects">
-              <button type="button" data-filter="all" aria-pressed="true"><span class="en">All</span><span class="es">Todos</span><span class="count"></span></button>
-              <button type="button" data-filter="ml" aria-pressed="false">ML<span class="count"></span></button>
-              <button type="button" data-filter="materials" aria-pressed="false"><span class="en">Materials</span><span class="es">Materiales</span><span class="count"></span></button>
+              <button type="button" data-filter="all" aria-pressed="true"><span class="en">All</span><span class="es">Todos</span></button>
+              <button type="button" data-filter="ml" aria-pressed="false"><i class="dot t" aria-hidden="true"></i>ML</button>
+              <button type="button" data-filter="materials" aria-pressed="false"><i class="dot v" aria-hidden="true"></i><span class="en">Materials</span><span class="es">Materiales</span></button>
             </div>
           </div>
-          <p class="folder" data-group="featured"><svg aria-hidden="true"><use href="#i-folder"/></svg>projects/featured/</p>
-          <nav class="md-list" aria-label="Projects">
-            <a class="li" href="#projects/cp" data-id="cp" data-cat="ml" data-group="featured"><svg aria-hidden="true"><use href="#i-file"/></svg><span><span class="fn">cp_risk_prediction.mlx</span><span class="li-title"><span class="en">Cerebral palsy risk prediction</span><span class="es">Predicción de riesgo en parálisis cerebral</span></span></span></a>
-            <a class="li" href="#projects/nasa" data-id="nasa" data-cat="ml" data-group="featured"><svg aria-hidden="true"><use href="#i-file"/></svg><span><span class="fn">nasa_space_apps_2025.mlx</span><span class="li-title">NASA Space Apps Challenge 2025</span></span></a>
-            <a class="li" href="#projects/tribo" data-id="tribo" data-cat="materials" data-group="featured"><svg aria-hidden="true"><use href="#i-file"/></svg><span><span class="fn">tribology_biolubricants.mlx</span><span class="li-title"><span class="en">Synthetic lubricants vs vegetable oils</span><span class="es">Lubricantes sintéticos vs. aceites vegetales</span></span></span></a>
-            <a class="li" href="#projects/case" data-id="case" data-cat="materials" data-group="featured"><svg aria-hidden="true"><use href="#i-file"/></svg><span><span class="fn">case_hardening_steel.mlx</span><span class="li-title"><span class="en">Case-hardening of low carbon steel</span><span class="es">Cementado de acero de bajo carbono</span></span></span></a>
+          <p class="group" data-group="featured"><span class="en">Featured</span><span class="es">Destacados</span></p>
+          <nav class="md-list" aria-label="Featured projects">
+            <a class="li" href="#projects/cp" data-id="cp" data-cat="ml" data-group="featured" data-file="cp_risk_prediction.mlx"><svg aria-hidden="true"><use href="#i-file"/></svg><span><span class="li-title"><span class="en">Cerebral palsy risk prediction</span><span class="es">Predicción de riesgo en parálisis cerebral</span></span><span class="li-meta"><span class="en">Jan 2025 – May 2026</span><span class="es">Ene 2025 – May 2026</span></span></span></a>
+            <a class="li" href="#projects/nasa" data-id="nasa" data-cat="ml" data-group="featured" data-file="nasa_space_apps_2025.mlx"><svg aria-hidden="true"><use href="#i-file"/></svg><span><span class="li-title">NASA Space Apps Challenge 2025</span><span class="li-meta">Oct 2025</span></span></a>
+            <a class="li" href="#projects/tribo" data-id="tribo" data-tone="v" data-cat="materials" data-group="featured" data-file="tribology_biolubricants.mlx"><svg aria-hidden="true"><use href="#i-file"/></svg><span><span class="li-title"><span class="en">Synthetic lubricants vs vegetable oils</span><span class="es">Lubricantes sintéticos vs. aceites vegetales</span></span><span class="li-meta"><span class="en">Apr 2025</span><span class="es">Abr 2025</span></span></span></a>
+            <a class="li" href="#projects/case" data-id="case" data-tone="v" data-cat="materials" data-group="featured" data-file="case_hardening_steel.mlx"><svg aria-hidden="true"><use href="#i-file"/></svg><span><span class="li-title"><span class="en">Case-hardening of low carbon steel</span><span class="es">Cementado de acero de bajo carbono</span></span><span class="li-meta">May 2025</span></span></a>
           </nav>
-          <p class="folder" data-group="more"><svg aria-hidden="true"><use href="#i-folder"/></svg>projects/more/</p>
+          <p class="group" data-group="more"><span class="en">More projects</span><span class="es">Más proyectos</span></p>
           <nav class="md-list" aria-label="More projects">
-            <a class="li" href="#projects/exo" data-id="exo" data-cat="ml" data-group="more"><svg aria-hidden="true"><use href="#i-file"/></svg><span><span class="fn">exoplanet_teq_predictor.mlx</span><span class="li-title"><span class="en">Exoplanet temperature predictor</span><span class="es">Predictor de temperatura de exoplanetas</span></span></span></a>
-            <a class="li" href="#projects/churn" data-id="churn" data-cat="ml" data-group="more"><svg aria-hidden="true"><use href="#i-file"/></svg><span><span class="fn">customer_churn.mlx</span><span class="li-title"><span class="en">Customer churn prediction</span><span class="es">Predicción de abandono de clientes</span></span></span></a>
-            <a class="li" href="#projects/ai" data-id="ai" data-cat="ml" data-group="more"><svg aria-hidden="true"><use href="#i-file"/></svg><span><span class="fn">ai1_course_portfolios.mlx</span><span class="li-title"><span class="en">AI 1 course portfolios</span><span class="es">Portafolios del curso IA 1</span></span></span></a>
+            <a class="li" href="#projects/exo" data-id="exo" data-cat="ml" data-group="more" data-file="exoplanet_teq_predictor.mlx"><svg aria-hidden="true"><use href="#i-file"/></svg><span><span class="li-title"><span class="en">Exoplanet temperature predictor</span><span class="es">Predictor de temperatura de exoplanetas</span></span><span class="li-meta"><span class="en">Jan 2026</span><span class="es">Ene 2026</span></span></span></a>
+            <a class="li" href="#projects/churn" data-id="churn" data-cat="ml" data-group="more" data-file="customer_churn.mlx"><svg aria-hidden="true"><use href="#i-file"/></svg><span><span class="li-title"><span class="en">Customer churn prediction</span><span class="es">Predicción de abandono de clientes</span></span><span class="li-meta"><span class="en">Apr 2026</span><span class="es">Abr 2026</span></span></span></a>
+            <a class="li" href="#projects/ai" data-id="ai" data-cat="ml" data-group="more" data-file="ai1_course_portfolios.mlx"><svg aria-hidden="true"><use href="#i-file"/></svg><span><span class="li-title"><span class="en">AI 1 course portfolios</span><span class="es">Portafolios del curso IA 1</span></span><span class="li-meta"><span class="en">Coursework</span><span class="es">Curso universitario</span></span></span></a>
           </nav>
-          <p class="files-hint"><span class="en">Select a file to open it in the editor.</span><span class="es">Selecciona un archivo para abrirlo en el editor.</span></p>
         </div>
       </div>
 
@@ -751,15 +733,16 @@ focus   = ["applied ML", "mechanical design", "materials"];</code></pre>
               <span class="es">Asistente de investigación: predicción de riesgo en parálisis cerebral</span>
             </h2>
             <p class="item-sub">UDEM / Instituto Nuevo Amanecer</p>
+            <dl class="facts" aria-label="Key facts">
+              <div><dt><span class="en">Target</span><span class="es">Objetivo</span></dt><dd><span class="en">Patient dropout risk</span><span class="es">Riesgo de deserción de pacientes</span></dd></div>
+              <div><dt><span class="en">Data</span><span class="es">Datos</span></dt><dd><span class="en">Psychomotor and clinical records</span><span class="es">Registros psicomotores y clínicos</span></dd></div>
+              <div><dt><span class="en">Tools</span><span class="es">Herramientas</span></dt><dd>Python, Google Colab</dd></div>
+            </dl>
             <ul class="points">
               <li><span class="en">Developed a machine learning model in Python to predict dropout risk factors for patients at a cerebral palsy rehabilitation institute.</span><span class="es">Desarrollé un modelo de machine learning en Python para predecir factores de riesgo de deserción de pacientes en un instituto de rehabilitación de parálisis cerebral.</span></li>
               <li><span class="en">Performed statistical analysis to identify desertion causes and risk factors from psycho-motor and clinical data.</span><span class="es">Realicé análisis estadístico para identificar causas de deserción y factores de riesgo a partir de datos psicomotores y clínicos.</span></li>
               <li><span class="en">Full pipeline: data cleaning, feature engineering, model training, and evaluation in Google Colab.</span><span class="es">Pipeline completo: limpieza de datos, ingeniería de variables, entrenamiento y evaluación del modelo en Google Colab.</span></li>
             </ul>
-<pre class="code"><code>target   = "patient dropout risk";
-data     = ["psychomotor", "clinical"];
-pipeline = ["cleaning", "features", "training", "evaluation"];
-env      = "Google Colab";</code></pre>
             <div class="links">
               <a href="Research_participation_certificate.pdf" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-pdf"/></svg><span class="en">Research certificate (PDF)</span><span class="es">Constancia de investigación (PDF)</span></a>
             </div>
@@ -778,20 +761,21 @@ env      = "Google Colab";</code></pre>
           <div class="ed">
             <div class="meta">
               <span class="tag t">Hackathon</span>
-              <span class="tag">Global Nominee</span>
               <span class="date">Oct 2025</span>
             </div>
             <h2 class="item-title">
               <span class="en">NASA Space Apps Challenge 2025: Global Hackathon</span>
               <span class="es">NASA Space Apps Challenge 2025: hackathon global</span>
             </h2>
+            <dl class="facts" aria-label="Key facts">
+              <div><dt><span class="en">Result</span><span class="es">Resultado</span></dt><dd>Global Nominee</dd></div>
+              <div><dt><span class="en">Methods</span><span class="es">Métodos</span></dt><dd><span class="en">Unsupervised learning, Markov chains, Monte Carlo</span><span class="es">Aprendizaje no supervisado, cadenas de Markov, Monte Carlo</span></dd></div>
+              <div><dt><span class="en">Data</span><span class="es">Datos</span></dt><dd><span class="en">Geographic, atmospheric, oceanographic</span><span class="es">Geográficos, atmosféricos, oceanográficos</span></dd></div>
+            </dl>
             <ul class="points">
               <li><span class="en">Global Nominee team. Tackled shark migration trajectory identification using geographic, atmospheric, and oceanographic datasets.</span><span class="es">Equipo Global Nominee. Abordamos la identificación de trayectorias de migración de tiburones con datos geográficos, atmosféricos y oceanográficos.</span></li>
               <li><span class="en">Developed a model using unsupervised learning, Markov chains, and Monte Carlo simulations.</span><span class="es">Desarrollamos un modelo con aprendizaje no supervisado, cadenas de Markov y simulaciones Monte Carlo.</span></li>
             </ul>
-<pre class="code"><code>result  = "Global Nominee";
-methods = ["unsupervised learning", "Markov chains", "Monte Carlo"];
-data    = ["geographic", "atmospheric", "oceanographic"];</code></pre>
             <div class="links">
               <a href="https://github.com/Isaac24-Y/Sharkmageddon" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-ext"/></svg><span class="en">Documentation repository (GitHub)</span><span class="es">Repositorio de documentación (GitHub)</span></a>
               <a href="global_nominee_NASA_space_apps_2025.pdf" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-pdf"/></svg><span class="en">Global Nominee certificate (PDF)</span><span class="es">Certificado Global Nominee (PDF)</span></a>
@@ -807,7 +791,7 @@ data    = ["geographic", "atmospheric", "oceanographic"];</code></pre>
           </div>
         </article>
 
-        <article class="item" data-id="tribo">
+        <article class="item" data-id="tribo" data-tone="v">
           <div class="ed">
             <div class="meta">
               <span class="tag t"><span class="en">Materials, tribology</span><span class="es">Materiales, tribología</span></span>
@@ -817,13 +801,15 @@ data    = ["geographic", "atmospheric", "oceanographic"];</code></pre>
               <span class="en">Tribological Testing: Synthetic Lubricants vs Vegetable Oils</span>
               <span class="es">Pruebas tribológicas: lubricantes sintéticos vs. aceites vegetales</span>
             </h2>
+            <dl class="facts" aria-label="Key facts">
+              <div><dt><span class="en">Equipment</span><span class="es">Equipo</span></dt><dd><span class="en">Four-ball tester</span><span class="es">Máquina de cuatro bolas</span></dd></div>
+              <div><dt><span class="en">Compared</span><span class="es">Comparación</span></dt><dd><span class="en">Synthetic lubricants vs vegetable oils</span><span class="es">Lubricantes sintéticos vs. aceites vegetales</span></dd></div>
+              <div><dt><span class="en">Measured</span><span class="es">Mediciones</span></dt><dd><span class="en">Friction coefficient, wear pattern</span><span class="es">Coeficiente de fricción, patrón de desgaste</span></dd></div>
+            </dl>
             <ul class="points">
               <li><span class="en">Executed tribological tests on a four-ball tester, comparing biodegradable vegetable lubricants against synthetic alternatives.</span><span class="es">Realicé pruebas tribológicas en una máquina de cuatro bolas, comparando lubricantes vegetales biodegradables contra alternativas sintéticas.</span></li>
               <li><span class="en">Analyzed friction coefficients and wear patterns; reported findings and optimal use-case recommendations.</span><span class="es">Analicé coeficientes de fricción y patrones de desgaste; reporté hallazgos y recomendaciones de uso óptimo.</span></li>
             </ul>
-<pre class="code"><code>tester  = "four-ball";
-samples = ["synthetic lubricants", "vegetable oils"];
-outputs = ["friction coefficient", "wear pattern"];</code></pre>
             <div class="links">
               <a href="Bio_lubricant_test.pdf" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-pdf"/></svg><span class="en">Full documentation (PDF)</span><span class="es">Documentación completa (PDF)</span></a>
             </div>
@@ -841,7 +827,7 @@ outputs = ["friction coefficient", "wear pattern"];</code></pre>
           </div>
         </article>
 
-        <article class="item" data-id="case">
+        <article class="item" data-id="case" data-tone="v">
           <div class="ed">
             <div class="meta">
               <span class="tag t"><span class="en">Materials, manufacturing</span><span class="es">Materiales, manufactura</span></span>
@@ -851,14 +837,16 @@ outputs = ["friction coefficient", "wear pattern"];</code></pre>
               <span class="en">Case-Hardening of Low Carbon Steel for Fatigue Resistance</span>
               <span class="es">Cementado de acero de bajo carbono para resistencia a la fatiga</span>
             </h2>
+            <dl class="facts" aria-label="Key facts">
+              <div><dt>Material</dt><dd><span class="en">Low carbon steel</span><span class="es">Acero de bajo carbono</span></dd></div>
+              <div><dt><span class="en">Process</span><span class="es">Proceso</span></dt><dd><span class="en">CAD design, lathe, furnace, testing</span><span class="es">Diseño CAD, torno, horno, pruebas</span></dd></div>
+              <div><dt><span class="en">Results</span><span class="es">Resultados</span></dt><dd><span class="en">Cycles to fracture, microstructure, Rockwell hardness</span><span class="es">Ciclos a la fractura, microestructura, dureza Rockwell</span></dd></div>
+            </dl>
             <ul class="points">
               <li><span class="en">Designed fatigue specimens in CAD and manufactured them on an industrial lathe.</span><span class="es">Diseñé probetas de fatiga en CAD y las fabriqué en un torno industrial.</span></li>
               <li><span class="en">Created a sealed environment for the case-hardening process to prevent contamination.</span><span class="es">Creé un ambiente sellado para el proceso de cementado y así evitar contaminación.</span></li>
               <li><span class="en">Reported cycles before fracture, microstructure analysis, and Rockwell surface hardness.</span><span class="es">Reporté ciclos hasta la fractura, análisis de microestructura y dureza superficial Rockwell.</span></li>
             </ul>
-<pre class="code"><code>material = "low carbon steel";
-process  = ["CAD", "lathe", "furnace", "testing"];
-outputs  = ["cycles to fracture", "microstructure", "Rockwell hardness"];</code></pre>
             <div class="links">
               <a href="case_hardened_steel.pdf" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-pdf"/></svg><span class="en">Full documentation (PDF)</span><span class="es">Documentación completa (PDF)</span></a>
             </div>
@@ -889,14 +877,15 @@ outputs  = ["cycles to fracture", "microstructure", "Rockwell hardness"];</code>
               <span class="en">Exoplanet Equilibrium Temperature Predictor</span>
               <span class="es">Predictor de temperatura de equilibrio de exoplanetas</span>
             </h2>
+            <dl class="facts" aria-label="Key facts">
+              <div><dt><span class="en">Result</span><span class="es">Resultado</span></dt><dd>R² = 90.7%</dd></div>
+              <div><dt><span class="en">Model</span><span class="es">Modelo</span></dt><dd><span class="en">Non-linear regression</span><span class="es">Regresión no lineal</span></dd></div>
+              <div><dt><span class="en">Data</span><span class="es">Datos</span></dt><dd>NASA Exoplanet Archive</dd></div>
+            </dl>
             <ul class="points">
               <li><span class="en">Built a regression model in Python to predict equilibrium temperature of exoplanets using stellar and orbital parameters.</span><span class="es">Construí un modelo de regresión en Python para predecir la temperatura de equilibrio de exoplanetas a partir de parámetros estelares y orbitales.</span></li>
               <li><span class="en">Applied supervised learning on NASA exoplanet archive data; achieved R² = 90.7% (non-linear model).</span><span class="es">Apliqué aprendizaje supervisado sobre datos del NASA Exoplanet Archive; logré R² = 90.7% (modelo no lineal).</span></li>
             </ul>
-<pre class="code"><code>model    = "non-linear regression";
-R2       = 0.907;
-data     = "NASA Exoplanet Archive";
-features = ["stellar", "orbital"];</code></pre>
             <div class="links">
               <a href="https://acandelariaa.github.io/Proyecto_primer_parcial_IA/" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-ext"/></svg><span class="en">Documentation (GitHub Page)</span><span class="es">Documentación (GitHub Page)</span></a>
             </div>
@@ -922,12 +911,14 @@ features = ["stellar", "orbital"];</code></pre>
               <span class="en">Customer Churn Prediction Using AI Models</span>
               <span class="es">Predicción de abandono de clientes con modelos de IA</span>
             </h2>
+            <dl class="facts" aria-label="Key facts">
+              <div><dt><span class="en">Models</span><span class="es">Modelos</span></dt><dd><span class="en">XGBoost, SVM, Logistic Regression + PCA</span><span class="es">XGBoost, SVM, Regresión Logística + PCA</span></dd></div>
+              <div><dt><span class="en">Data</span><span class="es">Datos</span></dt><dd>Telco Customer (Kaggle)</dd></div>
+            </dl>
             <ul class="points">
               <li><span class="en">Full-pipeline project using Telco Customer Kaggle dataset for churn prediction.</span><span class="es">Proyecto de pipeline completo con el dataset Telco Customer de Kaggle para predecir el abandono de clientes.</span></li>
               <li><span class="en">Implemented XGBoost, SVM, Logistic Regression + PCA; comprehensive analysis of each model's strengths and ideal applications.</span><span class="es">Implementé XGBoost, SVM y Regresión Logística + PCA, con un análisis completo de las fortalezas y aplicaciones ideales de cada modelo.</span></li>
             </ul>
-<pre class="code"><code>models = ["XGBoost", "SVM", "LogisticRegression + PCA"];
-data   = "Telco Customer (Kaggle)";</code></pre>
             <div class="links">
               <a href="Customer_Churn_ML_full PDF.pdf" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-pdf"/></svg><span class="en">Full documentation (PDF)</span><span class="es">Documentación completa (PDF)</span></a>
               <a href="https://payhip.com/b/AKxdE" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-ext"/></svg><span class="en">Online documentation (web)</span><span class="es">Documentación en línea (web)</span></a>
@@ -955,13 +946,14 @@ data   = "Telco Customer (Kaggle)";</code></pre>
               <span class="es">Inteligencia Artificial 1: portafolios del curso</span>
             </h2>
             <p class="item-sub"><span class="en">Data analysis, Python, machine learning</span><span class="es">Análisis de datos, Python, machine learning</span></p>
+            <dl class="facts" aria-label="Key facts">
+              <div><dt><span class="en">Topics</span><span class="es">Temas</span></dt><dd><span class="en">Supervised and unsupervised learning, PCA, recommender systems</span><span class="es">Aprendizaje supervisado y no supervisado, PCA, sistemas de recomendación</span></dd></div>
+              <div><dt><span class="en">Tools</span><span class="es">Herramientas</span></dt><dd>Python</dd></div>
+            </dl>
             <ul class="points">
               <li><span class="en">Comprehensive evidence portfolios covering the full AI curriculum: supervised/unsupervised learning, PCA, and recommendation systems.</span><span class="es">Portafolios de evidencias que cubren todo el temario de IA: aprendizaje supervisado y no supervisado, PCA y sistemas de recomendación.</span></li>
               <li><span class="en">Full ML pipeline from Exploratory Data Analysis (EDA) to metric evaluation, implemented in Python.</span><span class="es">Pipeline completo de ML, desde el análisis exploratorio de datos (EDA) hasta la evaluación de métricas, implementado en Python.</span></li>
             </ul>
-<pre class="code"><code>topics   = ["supervised", "unsupervised", "PCA", "recommenders"];
-pipeline = ["EDA", "training", "metrics"];
-language = "Python";</code></pre>
             <div class="links">
               <a href="https://acandelariaa.github.io/Portafolio_evidencias_primer_parcial/" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-ext"/></svg><span class="en">1st partial portfolio (web)</span><span class="es">Portafolio 1er parcial (web)</span></a>
               <a href="https://acandelariaa.github.io/Portafolio-evidencias_segundo_parcial_IA/" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-ext"/></svg><span class="en">2nd partial portfolio (web)</span><span class="es">Portafolio 2.º parcial (web)</span></a>
@@ -993,53 +985,44 @@ language = "Python";</code></pre>
   <section class="panel" id="experience" aria-label="Experience">
     <div class="ide" data-md="experience" data-dir="experience">
       <div class="pane files">
-        <div class="pane-bar"><span class="en">Current folder</span><span class="es">Carpeta actual</span></div>
+        <div class="pane-bar"><span><span class="en">Experience</span><span class="es">Experiencia</span></span></div>
         <div class="pane-body">
-          <p class="folder"><svg aria-hidden="true"><use href="#i-folder"/></svg>experience/</p>
           <nav class="md-list" aria-label="Experience">
-            <a class="li" href="#experience/deere" data-id="deere"><svg aria-hidden="true"><use href="#i-file"/></svg><span><span class="fn">john_deere.mlx</span><span class="li-title"><span class="en">Mechanical Design Intern, 2026 – present</span><span class="es">Practicante de Diseño Mecánico, 2026 – actual</span></span></span></a>
-            <a class="li" href="#experience/tutor" data-id="tutor"><svg aria-hidden="true"><use href="#i-file"/></svg><span><span class="fn">peer_tutor_udem.mlx</span><span class="li-title"><span class="en">Academic Peer Tutor, 2025 – present</span><span class="es">Asesor académico par, 2025 – actual</span></span></span></a>
-            <a class="li" href="#experience/frisa" data-id="frisa"><svg aria-hidden="true"><use href="#i-file"/></svg><span><span class="fn">frisa_aerospace.mlx</span><span class="li-title"><span class="en">Technical Intern, 2022 – 2023</span><span class="es">Practicante técnico, 2022 – 2023</span></span></span></a>
+            <a class="li" href="#experience/deere" data-id="deere" data-tone="v" data-file="john_deere.mlx"><svg aria-hidden="true"><use href="#i-file"/></svg><span><span class="li-title"><span class="en">Mechanical Design Intern, John Deere</span><span class="es">Practicante de Diseño Mecánico, John Deere</span></span><span class="li-meta"><span class="en">Oct 2026 – present</span><span class="es">Oct 2026 – actual</span></span></span></a>
+            <a class="li" href="#experience/tutor" data-id="tutor" data-file="peer_tutor_udem.mlx"><svg aria-hidden="true"><use href="#i-file"/></svg><span><span class="li-title"><span class="en">Academic Peer Tutor, UDEM</span><span class="es">Asesor académico par, UDEM</span></span><span class="li-meta"><span class="en">2025 – present</span><span class="es">2025 – actual</span></span></span></a>
+            <a class="li" href="#experience/frisa" data-id="frisa" data-tone="v" data-file="frisa_aerospace.mlx"><svg aria-hidden="true"><use href="#i-file"/></svg><span><span class="li-title"><span class="en">Technical Intern, FRISA Aerospace</span><span class="es">Practicante técnico, FRISA Aerospace</span></span><span class="li-meta">Oct 2022 – Jun 2023</span></span></a>
           </nav>
         </div>
       </div>
 
       <div class="detail">
-        <article class="item" data-id="deere">
+        <article class="item" data-id="deere" data-tone="v">
           <div class="ed">
             <div class="meta">
               <span class="tag t"><span class="en">Current</span><span class="es">Actual</span></span>
-              <span class="tag"><span class="en">Mechanical design</span><span class="es">Diseño mecánico</span></span>
               <span class="date"><span class="en">Oct 2026 – present</span><span class="es">Oct 2026 – actual</span></span>
             </div>
             <h2 class="item-title">
               <span class="en">Mechanical Design Intern, John Deere</span>
               <span class="es">Practicante de Diseño Mecánico, John Deere</span>
             </h2>
+            <dl class="facts" aria-label="Key facts">
+              <div><dt><span class="en">Tools</span><span class="es">Herramientas</span></dt><dd><span class="en">Creo Parametric, bills of materials (BOM)</span><span class="es">Creo Parametric, listas de materiales (BOM)</span></dd></div>
+              <div><dt><span class="en">Focus</span><span class="es">Enfoque</span></dt><dd><span class="en">Cost reduction, new designs, structural analysis</span><span class="es">Reducción de costos, nuevos diseños, análisis estructural</span></dd></div>
+            </dl>
             <ul class="points">
               <li><span class="en">Mechanical design for cost reduction and proposals of new designs.</span><span class="es">Diseño mecánico enfocado en reducción de costos y propuestas de nuevos diseños.</span></li>
               <li><span class="en">Structural analysis and 3D modeling in Creo Parametric.</span><span class="es">Análisis estructural y modelado 3D en Creo Parametric.</span></li>
               <li><span class="en">Work with bills of materials (BOM).</span><span class="es">Trabajo con listas de materiales (BOM).</span></li>
             </ul>
-<pre class="code"><code>role  = "Mechanical Design Intern";
-tools = ["Creo Parametric", "BOM"];
-focus = ["cost reduction", "new designs", "structural analysis"];</code></pre>
           </div>
-          <div class="out">
-            <div class="chips">
-              <span class="chip">Creo Parametric</span>
-              <span class="chip"><span class="en">Structural analysis</span><span class="es">Análisis estructural</span></span>
-              <span class="chip">BOM</span>
-              <span class="chip"><span class="en">Cost reduction</span><span class="es">Reducción de costos</span></span>
-            </div>
-          </div>
+          <div class="out"></div>
         </article>
 
         <article class="item" data-id="tutor">
           <div class="ed">
             <div class="meta">
               <span class="tag t"><span class="en">Teaching</span><span class="es">Docencia</span></span>
-              <span class="tag">Top 3</span>
               <span class="date"><span class="en">2025 – present</span><span class="es">2025 – actual</span></span>
             </div>
             <h2 class="item-title">
@@ -1047,18 +1030,20 @@ focus = ["cost reduction", "new designs", "structural analysis"];</code></pre>
               <span class="es">Asesor académico par: Matemáticas y Ciencias de la Ingeniería</span>
             </h2>
             <p class="item-sub">Universidad de Monterrey</p>
+            <dl class="facts" aria-label="Key facts">
+              <div><dt><span class="en">Subjects</span><span class="es">Materias</span></dt><dd><span class="en">Differential Equations, Integral Calculus, Linear Algebra, Statics</span><span class="es">Ecuaciones Diferenciales, Cálculo Integral, Álgebra Lineal, Estática</span></dd></div>
+              <div><dt>Ranking</dt><dd><span class="en">Top 3 peer tutors in the programme</span><span class="es">Entre los 3 mejores asesores del programa</span></dd></div>
+            </dl>
             <ul class="points">
               <li><span class="en">Selected by UDEM to tutor fellow students in Differential Equations, Integral Calculus, Linear Algebra, Statics, and related subjects.</span><span class="es">Seleccionado por la UDEM para asesorar a compañeros en Ecuaciones Diferenciales, Cálculo Integral, Álgebra Lineal, Estática y materias relacionadas.</span></li>
               <li><span class="en">Recognized through a formal institutional compensation scheme for consistent performance over 2+ semesters.</span><span class="es">Reconocido mediante un esquema formal de compensación institucional por un desempeño constante durante más de 2 semestres.</span></li>
               <li><span class="en">Ranked top 3 peer tutors in the programme for effective teaching and subject mastery.</span><span class="es">Entre los 3 mejores asesores del programa por enseñanza efectiva y dominio de las materias.</span></li>
             </ul>
-<pre class="code"><code>subjects = ["Differential Equations", "Integral Calculus", "Linear Algebra", "Statics"];
-ranking  = 3;   % top peer tutors in the programme</code></pre>
           </div>
           <div class="out"></div>
         </article>
 
-        <article class="item" data-id="frisa">
+        <article class="item" data-id="frisa" data-tone="v">
           <div class="ed">
             <div class="meta">
               <span class="tag t"><span class="en">Aerospace</span><span class="es">Aeroespacial</span></span>
@@ -1068,14 +1053,16 @@ ranking  = 3;   % top peer tutors in the programme</code></pre>
               <span class="en">Technical Intern, FRISA Aerospace</span>
               <span class="es">Practicante técnico, FRISA Aerospace</span>
             </h2>
+            <dl class="facts" aria-label="Key facts">
+              <div><dt><span class="en">Equipment</span><span class="es">Equipo</span></dt><dd><span class="en">Industrial lathes, CNC-adjacent equipment</span><span class="es">Tornos industriales, equipo relacionado con CNC</span></dd></div>
+              <div><dt><span class="en">Measurement</span><span class="es">Medición</span></dt><dd><span class="en">Vernier, calipers, micrometers, Mueller gauges</span><span class="es">Vernier, calibradores, micrómetros, gauges Mueller</span></dd></div>
+            </dl>
             <ul class="points">
               <li><span class="en">Recommended by high school to a technical internship at this aerospace manufacturing company.</span><span class="es">Recomendado por la preparatoria para una práctica técnica en esta empresa de manufactura aeroespacial.</span></li>
               <li><span class="en">Operated industrial lathes and CNC-adjacent equipment in an aerospace-grade environment.</span><span class="es">Operé tornos industriales y equipo relacionado con CNC en un entorno de grado aeroespacial.</span></li>
               <li><span class="en">Used precision measurement tools: verniers, calipers, micrometers, and Mueller gauges.</span><span class="es">Usé instrumentos de medición de precisión: vernier, calibradores, micrómetros y gauges Mueller.</span></li>
               <li><span class="en">Read and interpreted blueprints; performed tooling changes under supervision.</span><span class="es">Leí e interpreté planos; realicé cambios de herramental bajo supervisión.</span></li>
             </ul>
-<pre class="code"><code>equipment = ["industrial lathe", "CNC-adjacent"];
-gauges    = ["vernier", "caliper", "micrometer", "Mueller"];</code></pre>
             <div class="links">
               <a href="https://www.frisa.com/es/welcome" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-ext"/></svg><span class="en">FRISA official website</span><span class="es">Sitio oficial de FRISA</span></a>
             </div>
@@ -1097,13 +1084,12 @@ gauges    = ["vernier", "caliper", "micrometer", "Mueller"];</code></pre>
   <section class="panel" id="education" aria-label="Education">
     <div class="ide" data-md="education" data-dir="education">
       <div class="pane files">
-        <div class="pane-bar"><span class="en">Current folder</span><span class="es">Carpeta actual</span></div>
+        <div class="pane-bar"><span><span class="en">Education</span><span class="es">Educación</span></span></div>
         <div class="pane-body">
-          <p class="folder"><svg aria-hidden="true"><use href="#i-folder"/></svg>education/</p>
           <nav class="md-list" aria-label="Education">
-            <a class="li" href="#education/udem" data-id="udem"><svg aria-hidden="true"><use href="#i-file"/></svg><span><span class="fn">udem_ima.mlx</span><span class="li-title"><span class="en">Mechanical &amp; Administrative Engineering, 2023 – present</span><span class="es">Ingeniería Mecánica Administrativa, 2023 – actual</span></span></span></a>
-            <a class="li" href="#education/ucm" data-id="ucm"><svg aria-hidden="true"><use href="#i-file"/></svg><span><span class="fn">ucm_madrid_summer.mlx</span><span class="li-title"><span class="en">Project Management, Madrid, 2026</span><span class="es">Project Management, Madrid, 2026</span></span></span></a>
-            <a class="li" href="#education/hs" data-id="hs"><svg aria-hidden="true"><use href="#i-file"/></svg><span><span class="fn">high_school_technician.mlx</span><span class="li-title"><span class="en">High school and technician degree, 2020 – 2023</span><span class="es">Preparatoria y carrera técnica, 2020 – 2023</span></span></span></a>
+            <a class="li" href="#education/udem" data-id="udem" data-file="udem_ima.mlx"><svg aria-hidden="true"><use href="#i-file"/></svg><span><span class="li-title"><span class="en">Mechanical &amp; Administrative Engineering, UDEM</span><span class="es">Ingeniería Mecánica Administrativa, UDEM</span></span><span class="li-meta"><span class="en">2023 – present</span><span class="es">2023 – actual</span></span></span></a>
+            <a class="li" href="#education/ucm" data-id="ucm" data-file="ucm_madrid_summer.mlx"><svg aria-hidden="true"><use href="#i-file"/></svg><span><span class="li-title"><span class="en">Project Management, Complutense University of Madrid</span><span class="es">Project Management, Universidad Complutense de Madrid</span></span><span class="li-meta">Jul 2026</span></span></a>
+            <a class="li" href="#education/hs" data-id="hs" data-file="high_school_technician.mlx"><svg aria-hidden="true"><use href="#i-file"/></svg><span><span class="li-title"><span class="en">High school and technician degree</span><span class="es">Preparatoria y carrera técnica</span></span><span class="li-meta">2020 – 2023</span></span></a>
           </nav>
         </div>
       </div>
@@ -1113,7 +1099,6 @@ gauges    = ["vernier", "caliper", "micrometer", "Mueller"];</code></pre>
           <div class="ed">
             <div class="meta">
               <span class="tag t"><span class="en">100% scholarship</span><span class="es">Beca 100%</span></span>
-              <span class="tag"><span class="en">4th-year student</span><span class="es">Estudiante de 4.º año</span></span>
               <span class="date"><span class="en">2023 – present</span><span class="es">2023 – actual</span></span>
             </div>
             <h2 class="item-title">
@@ -1121,14 +1106,16 @@ gauges    = ["vernier", "caliper", "micrometer", "Mueller"];</code></pre>
               <span class="es">Ingeniería Mecánica Administrativa (IMA)</span>
             </h2>
             <p class="item-sub">Universidad de Monterrey (UDEM), San Pedro Garza García, N.L.</p>
+            <dl class="facts" aria-label="Key facts">
+              <div><dt><span class="en">Score</span><span class="es">Promedio</span></dt><dd>90–91 / 100</dd></div>
+              <div><dt><span class="en">Scholarship</span><span class="es">Beca</span></dt><dd><span class="en">100%, merit-based</span><span class="es">100%, por mérito</span></dd></div>
+              <div><dt><span class="en">Year</span><span class="es">Año</span></dt><dd><span class="en">4th year</span><span class="es">4.º año</span></dd></div>
+            </dl>
             <ul class="points">
               <li><span class="en">4th-year student with an overall academic score of approx. 90–91 / 100.</span><span class="es">Estudiante de 4.º año con un promedio general de aprox. 90–91 / 100.</span></li>
               <li><span class="en">100% merit scholarship awarded for outstanding academic performance during high school.</span><span class="es">Beca por mérito del 100% otorgada por desempeño académico sobresaliente en la preparatoria.</span></li>
               <li><span class="en">Relevant coursework: Mechanics of Materials, Thermodynamics, Electronics, CAD/CAM, FEA Analysis, Manufacturing Processes, Engineering Data Analysis, Machine Learning.</span><span class="es">Materias relevantes: Mecánica de Materiales, Termodinámica, Electrónica, CAD/CAM, Análisis FEA, Procesos de Manufactura, Análisis de Datos para Ingeniería, Machine Learning.</span></li>
             </ul>
-<pre class="code"><code>score       = [90 91];   % out of 100
-scholarship = 1.00;
-year        = 4;</code></pre>
             <div class="links">
               <a href="GPA_courses.pdf" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-pdf"/></svg><span class="en">Grades and courses (PDF)</span><span class="es">Calificaciones y materias (PDF)</span></a>
             </div>
@@ -1150,7 +1137,6 @@ year        = 4;</code></pre>
           <div class="ed">
             <div class="meta">
               <span class="tag t"><span class="en">Full scholarship</span><span class="es">Beca completa</span></span>
-              <span class="tag"><span class="en">International</span><span class="es">Internacional</span></span>
               <span class="date">Jul 2026</span>
             </div>
             <h2 class="item-title">
@@ -1158,14 +1144,15 @@ year        = 4;</code></pre>
               <span class="es">Project Management: programa internacional de verano</span>
             </h2>
             <p class="item-sub"><span class="en">Universidad Complutense de Madrid (UCM), Madrid, Spain</span><span class="es">Universidad Complutense de Madrid (UCM), Madrid, España</span></p>
+            <dl class="facts" aria-label="Key facts">
+              <div><dt><span class="en">Scholarship</span><span class="es">Beca</span></dt><dd><span class="en">100%, travel and programme</span><span class="es">100%, viaje y programa</span></dd></div>
+              <div><dt><span class="en">Location</span><span class="es">Ubicación</span></dt><dd><span class="en">Madrid, Spain</span><span class="es">Madrid, España</span></dd></div>
+            </dl>
             <ul class="points">
               <li><span class="en">Summer programme on administration and project management strategies.</span><span class="es">Programa de verano sobre administración y estrategias de gestión de proyectos.</span></li>
               <li><span class="en">Selected by UDEM for distinguished academic performance during college.</span><span class="es">Seleccionado por la UDEM por desempeño académico destacado en la carrera.</span></li>
               <li><span class="en">Awarded a full scholarship covering all travel and programme expenses.</span><span class="es">Beca completa que cubrió todos los gastos de viaje y del programa.</span></li>
             </ul>
-<pre class="code"><code>city        = "Madrid";
-topic       = "project management";
-scholarship = 1.00;</code></pre>
             <div class="links">
               <a href="Summer_program_acceptance.pdf" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-pdf"/></svg><span class="en">Acceptance letter (PDF)</span><span class="es">Carta de aceptación (PDF)</span></a>
               <a href="aceptación_fundación_complutense.pdf" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-pdf"/></svg><span class="en">Financial aid (PDF)</span><span class="es">Apoyo financiero (PDF)</span></a>
@@ -1185,7 +1172,6 @@ scholarship = 1.00;</code></pre>
           <div class="ed">
             <div class="meta">
               <span class="tag t"><span class="en">Valedictorian</span><span class="es">Mejor promedio</span></span>
-              <span class="tag"><span class="en">Technician degree</span><span class="es">Carrera técnica</span></span>
               <span class="date">2020 – 2023</span>
             </div>
             <h2 class="item-title">
@@ -1193,13 +1179,14 @@ scholarship = 1.00;</code></pre>
               <span class="es">Preparatoria y Técnico en Máquinas-Herramienta Industriales</span>
             </h2>
             <p class="item-sub">Preparatoria Politécnica Santa Catarina Fama</p>
+            <dl class="facts" aria-label="Key facts">
+              <div><dt><span class="en">Rank</span><span class="es">Lugar</span></dt><dd><span class="en">Valedictorian, class of 2023</span><span class="es">Mejor promedio, generación 2023</span></dd></div>
+              <div><dt><span class="en">Scholarship</span><span class="es">Beca</span></dt><dd><span class="en">100%, Martínez Sada Foundation</span><span class="es">100%, Fundación Martínez Sada</span></dd></div>
+            </dl>
             <ul class="points">
-              <li><span class="en">Graduated as valedictorian, with the highest GPA of the entire technical specialty cohort (2023).</span><span class="es">Me gradué con el mejor promedio de toda la generación de la especialidad técnica (2023).</span></li>
+              <li><span class="en">Graduated as valedictorian, with the highest overall score of the entire technical specialty cohort (2023).</span><span class="es">Me gradué con el mejor promedio de toda la generación de la especialidad técnica (2023).</span></li>
               <li><span class="en">100% private benefactor scholarship (Martínez Sada Foundation) throughout the full programme.</span><span class="es">Beca del 100% de benefactor privado (Fundación Martínez Sada) durante todo el programa.</span></li>
             </ul>
-<pre class="code"><code>rank        = 1;   % valedictorian, class of 2023
-scholarship = 1.00;
-specialty   = "industrial machinery and tools";</code></pre>
             <div class="links">
               <a href="valedictorian_certificate.pdf" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-pdf"/></svg><span class="en">Valedictorian certificate (PDF)</span><span class="es">Reconocimiento de mejor promedio (PDF)</span></a>
               <a href="https://www.udem.edu.mx/es/institucional/noticia/exhortan-graduados-de-preparatoria-politecnica-santa-catarina-servir-la" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-ext"/></svg><span class="en">Graduation news (web)</span><span class="es">Nota de graduación (web)</span></a>
@@ -1224,14 +1211,13 @@ specialty   = "industrial machinery and tools";</code></pre>
   <section class="panel" id="activities" aria-label="Activities">
     <div class="ide" data-md="activities" data-dir="activities">
       <div class="pane files">
-        <div class="pane-bar"><span class="en">Current folder</span><span class="es">Carpeta actual</span></div>
+        <div class="pane-bar"><span><span class="en">Activities</span><span class="es">Actividades</span></span></div>
         <div class="pane-body">
-          <p class="folder"><svg aria-hidden="true"><use href="#i-folder"/></svg>activities/</p>
           <nav class="md-list" aria-label="Activities">
-            <a class="li" href="#activities/astro" data-id="astro"><svg aria-hidden="true"><use href="#i-file"/></svg><span><span class="fn">astro_udem.mlx</span><span class="li-title"><span class="en">Astronomy club, 2022 – present</span><span class="es">Club de astronomía, 2022 – actual</span></span></span></a>
-            <a class="li" href="#activities/robo" data-id="robo"><svg aria-hidden="true"><use href="#i-file"/></svg><span><span class="fn">robo_sumo_2024.mlx</span><span class="li-title"><span class="en">Robo-sumo competition, 2nd place</span><span class="es">Competencia de Robo-sumo, 2.º lugar</span></span></span></a>
-            <a class="li" href="#activities/un" data-id="un"><svg aria-hidden="true"><use href="#i-file"/></svg><span><span class="fn">un_assembly_model.mlx</span><span class="li-title"><span class="en">UN General Assembly Model, 2022 – 2023</span><span class="es">Modelo de la Asamblea General de la ONU, 2022 – 2023</span></span></span></a>
-            <a class="li" href="#activities/muni" data-id="muni"><svg aria-hidden="true"><use href="#i-file"/></svg><span><span class="fn">municipal_education.mlx</span><span class="li-title"><span class="en">Municipal education initiative, 2019 – 2020</span><span class="es">Iniciativa municipal de educación, 2019 – 2020</span></span></span></a>
+            <a class="li" href="#activities/astro" data-id="astro" data-file="astro_udem.mlx"><svg aria-hidden="true"><use href="#i-file"/></svg><span><span class="li-title"><span class="en">Astro-UDEM astronomy club</span><span class="es">Club de astronomía Astro-UDEM</span></span><span class="li-meta"><span class="en">2022 – present</span><span class="es">2022 – actual</span></span></span></a>
+            <a class="li" href="#activities/robo" data-id="robo" data-file="robo_sumo_2024.mlx"><svg aria-hidden="true"><use href="#i-file"/></svg><span><span class="li-title"><span class="en">Robo-sumo competition, 2nd place</span><span class="es">Competencia de Robo-sumo, 2.º lugar</span></span><span class="li-meta">May 2024</span></span></a>
+            <a class="li" href="#activities/un" data-id="un" data-file="un_assembly_model.mlx"><svg aria-hidden="true"><use href="#i-file"/></svg><span><span class="li-title"><span class="en">UN General Assembly Model</span><span class="es">Modelo de la Asamblea General de la ONU</span></span><span class="li-meta">2022 – 2023</span></span></a>
+            <a class="li" href="#activities/muni" data-id="muni" data-file="municipal_education.mlx"><svg aria-hidden="true"><use href="#i-file"/></svg><span><span class="li-title"><span class="en">Municipal education initiative</span><span class="es">Iniciativa municipal de educación</span></span><span class="li-meta">2019 – 2020</span></span></a>
           </nav>
         </div>
       </div>
@@ -1247,6 +1233,10 @@ specialty   = "industrial machinery and tools";</code></pre>
               <span class="en">Astro-UDEM: Astronomy Club Member</span>
               <span class="es">Astro-UDEM: miembro del club de astronomía</span>
             </h2>
+            <dl class="facts" aria-label="Key facts">
+              <div><dt><span class="en">Partners</span><span class="es">Colaboración</span></dt><dd><span class="en">Laniakea (UANL astronomy club)</span><span class="es">Laniakea (club de astronomía de la UANL)</span></dd></div>
+              <div><dt><span class="en">Site</span><span class="es">Sede</span></dt><dd><span class="en">Tlapiani Observatory, Iturbide, N.L.</span><span class="es">Observatorio Tlapiani, Iturbide, N.L.</span></dd></div>
+            </dl>
             <ul class="points">
               <li><span class="en">Active member delivering educational talks, participating in science fairs, and organizing outreach events.</span><span class="es">Miembro activo: imparto pláticas educativas, participo en ferias de ciencias y organizo eventos de divulgación.</span></li>
               <li><span class="en">Co-organized an astronomical camping trip at the Tlapiani Observatory (Iturbide, NL), using the observatory's professional telescope to observe stars and galaxies.</span><span class="es">Coorganicé un campamento astronómico en el Observatorio Tlapiani (Iturbide, N.L.), usando su telescopio profesional para observar estrellas y galaxias.</span></li>
@@ -1272,13 +1262,16 @@ specialty   = "industrial machinery and tools";</code></pre>
           <div class="ed">
             <div class="meta">
               <span class="tag t"><span class="en">2nd place</span><span class="es">2.º lugar</span></span>
-              <span class="tag"><span class="en">Robotics</span><span class="es">Robótica</span></span>
               <span class="date">May 2024</span>
             </div>
             <h2 class="item-title">
               <span class="en">Robo-sumo Competition</span>
               <span class="es">Competencia de Robo-sumo</span>
             </h2>
+            <dl class="facts" aria-label="Key facts">
+              <div><dt><span class="en">Result</span><span class="es">Resultado</span></dt><dd><span class="en">2nd place</span><span class="es">2.º lugar</span></dd></div>
+              <div><dt><span class="en">Team</span><span class="es">Equipo</span></dt><dd><span class="en">Multidisciplinary: design, electronics, programming</span><span class="es">Multidisciplinario: diseño, electrónica, programación</span></dd></div>
+            </dl>
             <ul class="points">
               <li><span class="en">Designed, built, and programmed a fully functional robot as part of a multidisciplinary team.</span><span class="es">Diseñé, construí y programé un robot funcional como parte de un equipo multidisciplinario.</span></li>
               <li><span class="en">Secured 2nd place, demonstrating skills in mechanical design, electronics, and teamwork under pressure.</span><span class="es">Obtuvimos el 2.º lugar, aplicando diseño mecánico, electrónica y trabajo en equipo bajo presión.</span></li>
@@ -1348,16 +1341,16 @@ specialty   = "industrial machinery and tools";</code></pre>
   <section class="panel" id="skills" aria-label="Skills">
     <div class="ide">
       <div class="pane files">
-        <div class="pane-bar"><span class="en">Current folder</span><span class="es">Carpeta actual</span></div>
+        <div class="pane-bar"><span><span class="en">Sections</span><span class="es">Secciones</span></span></div>
         <div class="pane-body">
-          <p class="folder"><svg aria-hidden="true"><use href="#i-folder"/></svg>portfolio/</p>
-          <nav class="md-list" aria-label="Portfolio">
-            <a class="li" href="#about"><svg aria-hidden="true"><use href="#i-file"/></svg><span><span class="fn">about.mlx</span><span class="li-title"><span class="en">Profile and key figures</span><span class="es">Perfil y datos clave</span></span></span></a>
-            <a class="li" href="#projects"><svg aria-hidden="true"><use href="#i-folder"/></svg><span><span class="fn">projects/ <span class="cnt">7</span></span><span class="li-title"><span class="en">Research, data science and materials</span><span class="es">Investigación, ciencia de datos y materiales</span></span></span></a>
-            <a class="li" href="#experience"><svg aria-hidden="true"><use href="#i-folder"/></svg><span><span class="fn">experience/ <span class="cnt">3</span></span><span class="li-title"><span class="en">Industry and teaching</span><span class="es">Industria y docencia</span></span></span></a>
-            <a class="li" href="#education"><svg aria-hidden="true"><use href="#i-folder"/></svg><span><span class="fn">education/ <span class="cnt">3</span></span><span class="li-title"><span class="en">Academic path and recognitions</span><span class="es">Trayectoria académica y reconocimientos</span></span></span></a>
-            <a class="li" href="#activities"><svg aria-hidden="true"><use href="#i-folder"/></svg><span><span class="fn">activities/ <span class="cnt">4</span></span><span class="li-title"><span class="en">Competitions and extracurriculars</span><span class="es">Competencias y actividades extracurriculares</span></span></span></a>
-            <a class="li on" href="#skills"><svg aria-hidden="true"><use href="#i-file"/></svg><span><span class="fn">skills.mlx</span><span class="li-title"><span class="en">Tools, languages and certificates</span><span class="es">Herramientas, idiomas y certificados</span></span></span></a>
+          <nav class="md-list" aria-label="Skill sections">
+            <button type="button" class="li" data-jump="sk-cad" data-tone="v"><i class="dot" aria-hidden="true"></i><span><span class="li-title">CAD / CAE</span></span></button>
+            <button type="button" class="li" data-jump="sk-code" data-tone="t"><i class="dot" aria-hidden="true"></i><span><span class="li-title"><span class="en">Programming and data science</span><span class="es">Programación y ciencia de datos</span></span></span></button>
+            <button type="button" class="li" data-jump="sk-mfg" data-tone="v"><i class="dot" aria-hidden="true"></i><span><span class="li-title"><span class="en">Manufacturing and measurement</span><span class="es">Manufactura y medición</span></span></span></button>
+            <button type="button" class="li" data-jump="sk-office" data-tone="n"><i class="dot" aria-hidden="true"></i><span><span class="li-title"><span class="en">Office and productivity</span><span class="es">Ofimática</span></span></span></button>
+            <button type="button" class="li" data-jump="sk-soft" data-tone="n"><i class="dot" aria-hidden="true"></i><span><span class="li-title"><span class="en">Soft skills</span><span class="es">Habilidades blandas</span></span></span></button>
+            <button type="button" class="li" data-jump="sk-lang" data-tone="n"><i class="dot" aria-hidden="true"></i><span><span class="li-title"><span class="en">Languages</span><span class="es">Idiomas</span></span></span></button>
+            <button type="button" class="li" data-jump="sk-cert" data-tone="n"><i class="dot" aria-hidden="true"></i><span><span class="li-title"><span class="en">Certifications and diplomas</span><span class="es">Certificaciones y diplomas</span></span></span></button>
           </nav>
         </div>
       </div>
@@ -1367,13 +1360,9 @@ specialty   = "industrial machinery and tools";</code></pre>
           <div class="pane-bar"><span class="doc"><svg aria-hidden="true"><use href="#i-file"/></svg><span>skills.mlx</span></span></div>
           <div class="pane-body"><div class="ed-body">
             <h1 class="item-title"><span class="en">Skills and certifications</span><span class="es">Habilidades y certificaciones</span></h1>
-            <p class="item-sub"><span class="en">The tools I work with. Select a certificate on the right to view it.</span><span class="es">Las herramientas con las que trabajo. Selecciona un certificado a la derecha para verlo.</span></p>
-<pre class="code"><code>cad  = ["Siemens NX", "SolidWorks", "Creo Parametric", ...
-        "Inventor", "Fusion 360", "HyperMesh"];
-code = ["Python", "Google Colab", "VS Code"];
-mfg  = ["lathe", "precision measurement", "BOM"];</code></pre>
-            <div class="skill" style="margin-top:24px">
-              <h2 class="h">CAD / CAE</h2>
+            <p class="item-sub"><span class="en">Tools and methods I use in projects and at work. Certificates open in a viewer.</span><span class="es">Herramientas y métodos que uso en proyectos y en el trabajo. Los certificados se abren en un visor.</span></p>
+            <div class="skill" id="sk-cad" data-tone="v">
+              <h2 class="h"><i class="dot" aria-hidden="true"></i>CAD / CAE</h2>
               <div class="chips">
                 <span class="chip">Siemens NX</span>
                 <span class="chip">SolidWorks</span>
@@ -1384,8 +1373,8 @@ mfg  = ["lathe", "precision measurement", "BOM"];</code></pre>
                 <span class="chip"><span class="en">Structural analysis</span><span class="es">Análisis estructural</span></span>
               </div>
             </div>
-            <div class="skill">
-              <h2 class="h"><span class="en">Programming and data science</span><span class="es">Programación y ciencia de datos</span></h2>
+            <div class="skill" id="sk-code" data-tone="t">
+              <h2 class="h"><i class="dot" aria-hidden="true"></i><span class="en">Programming and data science</span><span class="es">Programación y ciencia de datos</span></h2>
               <div class="chips">
                 <span class="chip">Python</span>
                 <span class="chip"><span class="en">ML pipelines</span><span class="es">Pipelines de ML</span></span>
@@ -1394,8 +1383,8 @@ mfg  = ["lathe", "precision measurement", "BOM"];</code></pre>
                 <span class="chip"><span class="en">Statistical analysis</span><span class="es">Análisis estadístico</span></span>
               </div>
             </div>
-            <div class="skill">
-              <h2 class="h"><span class="en">Manufacturing and measurement</span><span class="es">Manufactura y medición</span></h2>
+            <div class="skill" id="sk-mfg" data-tone="v">
+              <h2 class="h"><i class="dot" aria-hidden="true"></i><span class="en">Manufacturing and measurement</span><span class="es">Manufactura y medición</span></h2>
               <div class="chips">
                 <span class="chip"><span class="en">Industrial lathes</span><span class="es">Tornos industriales</span></span>
                 <span class="chip"><span class="en">Precision measurement</span><span class="es">Medición de precisión</span></span>
@@ -1404,16 +1393,16 @@ mfg  = ["lathe", "precision measurement", "BOM"];</code></pre>
                 <span class="chip">BOM</span>
               </div>
             </div>
-            <div class="skill">
-              <h2 class="h"><span class="en">Office and productivity</span><span class="es">Ofimática</span></h2>
+            <div class="skill" id="sk-office" data-tone="n">
+              <h2 class="h"><i class="dot" aria-hidden="true"></i><span class="en">Office and productivity</span><span class="es">Ofimática</span></h2>
               <div class="chips">
                 <span class="chip">Microsoft Word</span>
                 <span class="chip">Microsoft Excel</span>
                 <span class="chip">PowerPoint</span>
               </div>
             </div>
-            <div class="skill">
-              <h2 class="h"><span class="en">Soft skills</span><span class="es">Habilidades blandas</span></h2>
+            <div class="skill" id="sk-soft" data-tone="n">
+              <h2 class="h"><i class="dot" aria-hidden="true"></i><span class="en">Soft skills</span><span class="es">Habilidades blandas</span></h2>
               <div class="chips">
                 <span class="chip"><span class="en">Active listening</span><span class="es">Escucha activa</span></span>
                 <span class="chip"><span class="en">Clear verbal communication</span><span class="es">Comunicación verbal clara</span></span>
@@ -1426,9 +1415,9 @@ mfg  = ["lathe", "precision measurement", "BOM"];</code></pre>
         </div>
 
         <div class="pane out">
-          <div class="pane-bar">Workspace</div>
+          <div class="pane-bar"><span><span class="en">Languages and certificates</span><span class="es">Idiomas y certificados</span></span></div>
           <div class="pane-body">
-            <h2 class="out-h"><span class="en">Languages</span><span class="es">Idiomas</span></h2>
+            <h2 class="out-h" id="sk-lang"><span class="en">Languages</span><span class="es">Idiomas</span></h2>
             <div class="lang-row">
               <div class="lang-head">
                 <span class="lang-name"><span class="en">Spanish</span><span class="es">Español</span></span>
@@ -1444,7 +1433,7 @@ mfg  = ["lathe", "precision measurement", "BOM"];</code></pre>
               <div class="meter"><i style="--w:85%"></i></div>
             </div>
 
-            <h2 class="out-h"><span class="en">Certifications and diplomas</span><span class="es">Certificaciones y diplomas</span></h2>
+            <h2 class="out-h" id="sk-cert"><span class="en">Certifications and diplomas</span><span class="es">Certificaciones y diplomas</span></h2>
             <div class="cert-list">
               <button type="button" class="cert" data-cert="0">
                 <span><span class="cert-name">Project Management</span><span class="cert-org"><span class="en">Universidad Complutense de Madrid, Spain. Organizational skills, leadership and management concepts.</span><span class="es">Universidad Complutense de Madrid, España. Habilidades organizacionales, liderazgo y conceptos de gestión.</span></span></span>
@@ -1540,11 +1529,16 @@ mfg  = ["lathe", "precision measurement", "BOM"];</code></pre>
     return (l || node).textContent.replace(/\s+/g, ' ').trim();
   };
   var itemLabel = function (m) { return m.getAttribute('alt') || m.getAttribute('title') || ''; };
-  var appMode = window.matchMedia('(min-width: 1200px) and (min-height: 680px)');
   var SVG = function (id) { return '<svg aria-hidden="true"><use href="#' + id + '"/></svg>'; };
   var t = function (en, es) { return '<span class="en">' + en + '</span><span class="es">' + es + '</span>'; };
+  var GUT = 6;
+  var top = document.querySelector('.top');
+  var foot = document.querySelector('.status');
+  var mqMobile = window.matchMedia('(max-width: 759px)');
+  var mqWide = window.matchMedia('(min-width: 1200px)');
+  var smooth = function () { return reduceMotion ? 'auto' : 'smooth'; };
 
-  /* ── Code cells: line numbers + light syntax colouring ── */
+  /* ── Code cell: line numbers + light syntax colouring ── */
   var TOKEN = /("[^"]*")|(%.*$)|(\b\d+(?:\.\d+)?\b)|([=;,\[\]+])|(^\s*[A-Za-z_]\w*(?=\s*=))/g;
   $$('pre.code').forEach(function (pre) {
     var lines = pre.textContent.replace(/^\n+|\s+$/g, '').split('\n');
@@ -1566,19 +1560,6 @@ mfg  = ["lathe", "precision measurement", "BOM"];</code></pre>
       code.appendChild(row);
     });
     pre.appendChild(code);
-  });
-
-  /* ── File names: allow line breaks only after underscores and slashes ── */
-  $$('.fn, .doc span').forEach(function (fn) {
-    Array.prototype.slice.call(fn.childNodes).forEach(function (node) {
-      if (node.nodeType !== 3 || !/[_\/]/.test(node.nodeValue)) return;
-      var frag = document.createDocumentFragment();
-      node.nodeValue.split(/(?<=[_\/])/).forEach(function (part, i) {
-        if (i) frag.appendChild(document.createElement('wbr'));
-        frag.appendChild(document.createTextNode(part));
-      });
-      fn.replaceChild(frag, node);
-    });
   });
 
   /* ── Lightbox ── */
@@ -1640,7 +1621,7 @@ mfg  = ["lathe", "precision measurement", "BOM"];</code></pre>
     x0 = null;
   });
 
-  /* ── Wrap each item's editor + output in panes ── */
+  /* ── Wrap each entry's text + images in panes ── */
   var ICON_EXPAND = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
   var ICON_PREV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>';
   var ICON_NEXT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
@@ -1659,8 +1640,7 @@ mfg  = ["lathe", "precision measurement", "BOM"];</code></pre>
   $$('.item').forEach(function (item) {
     var md = item.closest('[data-md]');
     var li = md.querySelector('.li[data-id="' + item.dataset.id + '"]');
-    var fname = li ? li.querySelector('.fn').textContent.trim() : item.dataset.id + '.mlx';
-    item.dataset.file = fname;
+    var fname = (li && li.dataset.file) || item.dataset.id + '.mlx';
     var ed = item.querySelector(':scope > .ed');
     var out = item.querySelector(':scope > .out');
     var edPane = wrapPane(ed, '<span class="doc">' + SVG('i-file') + '<span></span></span><span class="dnav-slot"></span>', 'ed');
@@ -1669,18 +1649,17 @@ mfg  = ["lathe", "precision measurement", "BOM"];</code></pre>
     var b = edPane.querySelector('.pane-body');
     while (b.firstChild) inner.appendChild(b.firstChild);
     b.appendChild(inner);
-    var g = out.querySelector('.gallery');
+    var g = out && out.querySelector('.gallery');
     var n = g ? g.children.length : 0;
-    var label = n ? t('Figures', 'Figuras') + ' <span class="mono">(' + n + ')</span>' : (out.querySelector('.chips') ? t('Tools', 'Herramientas') : t('Figures', 'Figuras'));
-    var outPane = wrapPane(out, label, 'out');
-    if (!n && !outPane.querySelector('.chips')) {
-      var empty = el('div', 'empty');
-      empty.innerHTML = t('This entry has no figures. The details are in the editor.', 'Esta entrada no tiene figuras. Los detalles están en el editor.');
-      outPane.querySelector('.pane-body').appendChild(empty);
+    if (n) {
+      wrapPane(out, '<span>' + t('Images', 'Imágenes') + ' <span class="n">(' + n + ')</span></span>', 'out');
+    } else {
+      if (out) out.remove();
+      item.classList.add('no-media');
     }
   });
 
-  /* ── Figure viewer, built the first time an item opens ── */
+  /* ── Image viewer, built the first time an entry opens ── */
   function thumbNode(m) {
     if (m.tagName === 'VIDEO') {
       var v = el('video'); v.src = m.getAttribute('src') + '#t=0.5'; v.muted = true; v.playsInline = true; v.preload = 'metadata';
@@ -1701,7 +1680,7 @@ mfg  = ["lathe", "precision measurement", "BOM"];</code></pre>
     var media = el('div', 'media');
     var stage = el('div', 'stage');
     var main = el('div', 'stage-main');
-    var ex = el('button', 'stage-x'); ex.type = 'button'; ex.setAttribute('aria-label', 'Expand figure'); ex.innerHTML = ICON_EXPAND;
+    var ex = el('button', 'stage-x'); ex.type = 'button'; ex.setAttribute('aria-label', 'Enlarge image'); ex.innerHTML = ICON_EXPAND;
     stage.appendChild(main); stage.appendChild(ex);
     var cap = el('div', 'cap');
     var capName = el('span'), capN = el('span');
@@ -1712,7 +1691,7 @@ mfg  = ["lathe", "precision measurement", "BOM"];</code></pre>
       thumbs = el('div', 'thumbs');
       items.forEach(function (m, i) {
         var tb = el('button', 'thumb'); tb.type = 'button';
-        tb.setAttribute('aria-label', (itemLabel(m) || 'Figure') + ' (' + (i + 1) + '/' + items.length + ')');
+        tb.setAttribute('aria-label', (itemLabel(m) || 'Image') + ' (' + (i + 1) + '/' + items.length + ')');
         tb.appendChild(thumbNode(m));
         if (m.tagName === 'VIDEO') { var p = el('span', 'play'); p.innerHTML = SVG('i-play'); tb.appendChild(p); }
         tb.addEventListener('click', function () { show(i); });
@@ -1733,7 +1712,7 @@ mfg  = ["lathe", "precision measurement", "BOM"];</code></pre>
         main.classList.remove('is-video');
       }
       main.appendChild(node);
-      capName.textContent = 'Figure ' + (i + 1) + (itemLabel(m) ? ': ' + itemLabel(m) : '');
+      capName.textContent = itemLabel(m);
       capN.textContent = pad(i + 1) + ' / ' + pad(items.length);
       if (thumbs) $$('.thumb', thumbs).forEach(function (tb, j) { tb.setAttribute('aria-current', String(j === i)); });
     }
@@ -1744,7 +1723,14 @@ mfg  = ["lathe", "precision measurement", "BOM"];</code></pre>
     show(0);
   }
 
-  /* ── Master / detail per folder ── */
+  /* Scroll so a node starts just under the header (only when needed, unless forced) */
+  function reveal(node, force) {
+    var off = top.offsetHeight + GUT;
+    var y = node.getBoundingClientRect().top;
+    if (force || y < off) window.scrollTo({ top: Math.max(0, y + window.scrollY - off), behavior: smooth() });
+  }
+
+  /* ── List / detail per section ── */
   var mds = {};
   $$('[data-md]').forEach(function (md) {
     var key = md.dataset.md;
@@ -1753,7 +1739,7 @@ mfg  = ["lathe", "precision measurement", "BOM"];</code></pre>
     $$('.item', md).forEach(function (it) { items[it.dataset.id] = it; });
     var detail = md.querySelector('.detail');
     var nav = el('div', 'dnav');
-    nav.innerHTML = '<button type="button" data-step="-1" aria-label="Previous file">' + ICON_PREV + '</button><span></span><button type="button" data-step="1" aria-label="Next file">' + ICON_NEXT + '</button>';
+    nav.innerHTML = '<button type="button" data-step="-1" aria-label="Previous entry">' + ICON_PREV + '</button><span></span><button type="button" data-step="1" aria-label="Next entry">' + ICON_NEXT + '</button>';
     var counter = nav.querySelector('span');
     var state = { key: key, md: md, links: links, items: items, current: null };
 
@@ -1763,7 +1749,6 @@ mfg  = ["lathe", "precision measurement", "BOM"];</code></pre>
       if (!items[id] || !vis.some(function (a) { return a.dataset.id === id; })) id = vis.length ? vis[0].dataset.id : null;
       if (!id) return null;
       if (state.current && state.current !== id) $$('video', items[state.current]).forEach(function (v) { try { v.pause(); } catch (e) {} });
-      var changed = state.current !== id;
       state.current = id;
       links.forEach(function (a) {
         var on = a.dataset.id === id;
@@ -1775,7 +1760,6 @@ mfg  = ["lathe", "precision measurement", "BOM"];</code></pre>
       items[id].querySelector('.dnav-slot').appendChild(nav);
       var pos = vis.findIndex(function (a) { return a.dataset.id === id; });
       counter.textContent = pad(pos + 1) + ' / ' + pad(vis.length);
-      if (changed) $$('.pane-body', items[id]).forEach(function (b) { b.scrollTop = 0; });
       return id;
     };
     $$('[data-step]', nav).forEach(function (b) {
@@ -1783,16 +1767,14 @@ mfg  = ["lathe", "precision measurement", "BOM"];</code></pre>
         var vis = state.visible();
         var pos = vis.findIndex(function (a) { return a.dataset.id === state.current; });
         go(key, vis[(pos + Number(b.dataset.step) + vis.length) % vis.length].dataset.id, true);
+        reveal(detail, false);
       });
     });
     links.forEach(function (a) {
       a.addEventListener('click', function (e) {
         e.preventDefault();
         go(key, a.dataset.id, true);
-        if (window.matchMedia('(max-width: 759px)').matches) {
-          var y = detail.getBoundingClientRect().top + window.scrollY - document.querySelector('.top').offsetHeight - 6;
-          window.scrollTo({ top: y, behavior: reduceMotion ? 'auto' : 'smooth' });
-        }
+        reveal(detail, mqMobile.matches);
       });
     });
     mds[key] = state;
@@ -1804,32 +1786,39 @@ mfg  = ["lathe", "precision measurement", "BOM"];</code></pre>
     var filterBtns = $$('[data-filter]', pmd.md);
     filterBtns.forEach(function (btn) {
       var f = btn.dataset.filter;
-      btn.querySelector('.count').textContent = f === 'all' ? pmd.links.length : pmd.links.filter(function (a) { return a.dataset.cat === f; }).length;
       btn.addEventListener('click', function () {
         filterBtns.forEach(function (b) { b.setAttribute('aria-pressed', String(b === btn)); });
         pmd.links.forEach(function (a) { a.classList.toggle('hidden', !(f === 'all' || a.dataset.cat === f)); });
-        $$('.folder[data-group]', pmd.md).forEach(function (fo) {
-          fo.classList.toggle('hidden', !pmd.links.some(function (a) { return a.dataset.group === fo.dataset.group && !a.classList.contains('hidden'); }));
+        $$('.group[data-group]', pmd.md).forEach(function (gr) {
+          gr.classList.toggle('hidden', !pmd.links.some(function (a) { return a.dataset.group === gr.dataset.group && !a.classList.contains('hidden'); }));
         });
         go('projects', pmd.current, false);
       });
     });
   }
 
-  /* ── Tabs, address bar and routing (#tab or #tab/item) ── */
+  /* Skills: section list jumps to each group */
+  $$('[data-jump]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var target = document.getElementById(b.dataset.jump);
+      if (!target) return;
+      var pane = target.closest('.out');
+      if (pane && mqWide.matches) {
+        var body = pane.querySelector('.pane-body');
+        body.scrollTo({ top: Math.max(0, target.offsetTop - 16), behavior: smooth() });
+        return;
+      }
+      var bar = mqMobile.matches ? 0 : 38;
+      var y = target.getBoundingClientRect().top + window.scrollY - top.offsetHeight - GUT - bar - 16;
+      window.scrollTo({ top: Math.max(0, y), behavior: smooth() });
+    });
+  });
+
+  /* ── Tabs and routing (#tab or #tab/entry) ── */
   var TABS = ['about', 'projects', 'experience', 'education', 'activities', 'skills'];
   var tabLinks = $$('.tab');
   var strip = document.querySelector('.strip');
-  var addr = document.getElementById('addrPath');
   var currentTab = null;
-
-  function setAddr(tab) {
-    var md = mds[tab], file, dir = '';
-    if (md && md.current) { dir = tab + '/'; file = md.items[md.current].dataset.file; }
-    else file = tab === 'skills' ? 'skills.mlx' : 'about.mlx';
-    addr.textContent = '~/portfolio/' + dir;
-    addr.appendChild(el('b', null, file));
-  }
 
   function showTab(id) {
     if (id === currentTab) return false;
@@ -1839,7 +1828,7 @@ mfg  = ["lathe", "precision measurement", "BOM"];</code></pre>
       if (a.dataset.tab === id) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
     var a = tabLinks.find(function (x) { return x.dataset.tab === id; });
-    if (a && strip.scrollWidth > strip.clientWidth) strip.scrollTo({ left: Math.max(0, a.offsetLeft - 24), behavior: reduceMotion ? 'auto' : 'smooth' });
+    if (a && strip.scrollWidth > strip.clientWidth) strip.scrollTo({ left: Math.max(0, a.offsetLeft - 24), behavior: smooth() });
     return true;
   }
 
@@ -1849,7 +1838,6 @@ mfg  = ["lathe", "precision measurement", "BOM"];</code></pre>
     var md = mds[tab], sel = md ? md.select(id) : null;
     var h = hashFor(tab, sel);
     if (location.hash !== h) { if (push) history.pushState(null, '', h); else history.replaceState(null, '', h); }
-    setAddr(tab);
   }
 
   function route(fromLoad) {
@@ -1858,14 +1846,18 @@ mfg  = ["lathe", "precision measurement", "BOM"];</code></pre>
     var changed = showTab(tab);
     var md = mds[tab];
     if (md) {
+      // a link to a specific project that the active filter hides resets the filter
+      if (md === pmd && parts[1] && md.items[parts[1]] && md.visible().every(function (a) { return a.dataset.id !== parts[1]; })) {
+        var all = pmd.md.querySelector('[data-filter="all"]');
+        if (all) all.click();
+      }
       var sel = md.select(parts[1] || md.current);
-      if (parts[0] === tab && sel && parts[1] !== sel) history.replaceState(null, '', hashFor(tab, sel));
+      if (parts[0] === tab && sel && location.hash !== hashFor(tab, sel)) history.replaceState(null, '', hashFor(tab, sel));
     }
-    setAddr(tab);
-    if (changed && !fromLoad && !appMode.matches && window.scrollY > 0) window.scrollTo(0, 0);
+    if (changed && !fromLoad && window.scrollY > 0) window.scrollTo(0, 0);
   }
 
-  // Every in-page link to a tab or file goes through the router.
+  // Every in-page link to a tab or entry goes through the router.
   $$('a[href^="#"]').forEach(function (a) {
     if (a.classList.contains('li') && a.dataset.id) return;
     var h = a.getAttribute('href');
@@ -1890,9 +1882,9 @@ mfg  = ["lathe", "precision measurement", "BOM"];</code></pre>
     document.title = titles[l];
     $$('[data-lang-btn]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.langBtn === l)); });
     try { localStorage.setItem('lang', l); } catch (e) {}
+    syncSizes();
   }
   $$('[data-lang-btn]').forEach(function (b) { b.addEventListener('click', function () { setLang(b.dataset.langBtn); }); });
-  setLang(lang());
 
   /* ── Certificates ── */
   var certItems = $$('#certGallery > img');
@@ -1900,11 +1892,13 @@ mfg  = ["lathe", "precision measurement", "BOM"];</code></pre>
     b.addEventListener('click', function () { openLB(certItems, +b.dataset.cert, textIn(b.querySelector('.cert-name'))); });
   });
 
-  /* Sticky offset for the folder pane on tablets */
-  var top = document.querySelector('.top');
-  function syncTop() { root.style.setProperty('--top-h', (top.offsetHeight + 12) + 'px'); }
-  window.addEventListener('resize', syncTop);
-  syncTop();
+  /* Header / footer heights for the sticky panes */
+  function syncSizes() {
+    root.style.setProperty('--top-h', top.offsetHeight + 'px');
+    root.style.setProperty('--foot-h', foot.offsetHeight + 'px');
+  }
+  window.addEventListener('resize', syncSizes);
+  setLang(lang());
 
   route(true);
 })();
